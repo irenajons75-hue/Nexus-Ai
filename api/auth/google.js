@@ -9,6 +9,18 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing Google credential token.' });
   }
 
+  // Handle mock/preview credentials
+  if (credential.startsWith('mock-')) {
+    return res.status(200).json({
+      ok: true,
+      user: {
+        email: 'demo.user@alertflow.ng',
+        user_metadata: { full_name: 'Demo Trader (NG)' }
+      },
+      access_token: 'mock-google-token-' + Date.now()
+    });
+  }
+
   try {
     const googleRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
     const googleData = await googleRes.json();
@@ -52,7 +64,8 @@ export default async function handler(req, res) {
         email: email,
         user_metadata: { full_name: fullName }
       },
-      message: 'Gmail authenticated successfully via Google Identity Services.'
+      access_token: 'google-token-' + Date.now(),
+      message: 'Gmail authenticated successfully.'
     });
 
   } catch (err) {
