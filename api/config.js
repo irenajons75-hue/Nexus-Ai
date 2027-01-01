@@ -3,15 +3,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const googleClientId = process.env.GOOGLE_CLIENT_ID || null;
-  const supabaseUrl = process.env.SUPABASE_URL || null;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || null;
+  // Clean and retrieve env vars safely
+  const googleClientId = process.env.GOOGLE_CLIENT_ID ? String(process.env.GOOGLE_CLIENT_ID).trim().replace(/^["']|["']$/g, '') : null;
+  const supabaseUrl = process.env.SUPABASE_URL ? String(process.env.SUPABASE_URL).trim().replace(/^["']|["']$/g, '') : null;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY ? String(process.env.SUPABASE_ANON_KEY).trim().replace(/^["']|["']$/g, '') : null;
 
   return res.status(200).json({
-    googleClientId,
-    supabaseUrl,
-    supabaseAnonKey,
-    hasGoogle: Boolean(googleClientId),
-    hasSupabase: Boolean(supabaseUrl && supabaseAnonKey)
+    googleClientId: googleClientId && googleClientId.length > 5 ? googleClientId : null,
+    supabaseUrl: supabaseUrl && supabaseUrl.startsWith('http') ? supabaseUrl : null,
+    supabaseAnonKey: supabaseAnonKey && supabaseAnonKey.length > 10 ? supabaseAnonKey : null
   });
 }
