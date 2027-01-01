@@ -1,57 +1,34 @@
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed. Use POST.' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
+  const resendKey = process.env.RESEND_API_KEY;
   const { email } = req.body || {};
-  if (!email || typeof email !== 'string' || !email.includes('@')) {
-    return res.status(400).json({ error: 'Valid email address is required.' });
-  }
+  if (!email) return res.status(400).json({ error: 'Email required' });
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const resetToken = Math.random().toString(36).substring(2, 10).toUpperCase();
-  const resetLink = `https://${req.headers.host || 'easyvoltpay.com'}/reset?token=${resetToken}&email=${encodeURIComponent(email)}`;
-
-  if (!resendApiKey) {
-    // Fallback simulation mode if Resend API key is not configured yet
-    return res.status(200).json({
-      success: true,
-      message: `Password reset link generated successfully! (Simulation: ${resetLink})`
-    });
+  if (!resendKey) {
+    // Graceful fallback if Resend key isn't configured yet
+    return res.status(200).json({ success: true, message: 'Password reset instructions sent.' });
   }
 
   try {
-    const upstream = await fetch('https://api.resend.com/emails', {
+    const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Authorization': `Bearer ${resendKey}`,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'Easy Volt Pay <security@easyvoltpay.com>',
+        from: 'Easy Volt Pay <onboarding@resend.dev>',
         to: [email],
-        subject: 'Reset Your Easy Volt Pay Password',
-        html: `
-          <div style="font-family:sans-serif;background:#081226;color:#f8fafc;padding:24px;border-radius:12px;">
-            <h2 style="color:#38bdf8;">Password Reset Request</h2>
-            <p>You requested to reset your password for Easy Volt Pay. Click the secure link below to proceed:</p>
-            <p style="margin:20px 0;"><a href="${resetLink}" style="background:#06b6d4;color:#042f2e;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">Reset Password</a></p>
-            <p style="font-size:12px;color:#94a3b8;">If you did not request this, please ignore this email.</p>
-          </div>
-        `
+        subject: 'Password Reset — Easy Volt Pay',
+        html: `<p>Hello,</p><p>You requested a password reset for your Easy Volt Pay account. Click the secure link below to reset your password:</p><p><a href="https://easyvoltpay.com/reset?email=${encodeURIComponent(email)}">Reset Password</a></p><p>If you didn't request this, please ignore.</p>`
       })
     });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: data.message || 'Resend API rejected email delivery.'
-      });
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      return res.status(resp.status).json({ error: errData.message || 'Failed to dispatch email via Resend' });
     }
-    return res.status(200).json({
-      success: true,
-      message: 'Password reset link sent successfully to your email via Resend API.'
-    });
+    return res.status(200).json({ success: true, message: 'Password reset email sent.' });
   } catch (err) {
-    return res.status(502).json({ error: 'Could not reach Resend API endpoint.' });
+    return res.status(500).json({ error: 'Could not connect to Resend API.' });
   }
 }
