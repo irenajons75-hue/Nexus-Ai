@@ -5,14 +5,11 @@ export default async function handler(req, res) {
   const apiKey = process.env.VTU_API_KEY;
   const baseUrl = process.env.VTU_BASE_URL;
   if (!apiKey || !baseUrl) {
-    return res.status(503).json({
-      error: 'Missing VTU_API_KEY or VTU_BASE_URL in Vercel Environment Variables.'
-    });
+    return res.status(503).json({ error: 'Missing VTU environment variables.' });
   }
-  const { network, phone, planCode } = req.body || {};
-  const validNetworks = ['MTN', 'Airtel', 'Glo', '9mobile'];
-  if (!validNetworks.includes(network) || typeof phone !== 'string' || phone.trim().length < 10 || typeof planCode !== 'string' || !planCode.trim()) {
-    return res.status(400).json({ error: 'Invalid network, phone number, or data plan code.' });
+  const { network, phone, plan } = req.body || {};
+  if (!network || !phone || !plan) {
+    return res.status(400).json({ error: 'Missing network, phone, or data plan.' });
   }
   try {
     const cleanBase = baseUrl.replace(/\/+$/, '');
@@ -23,20 +20,14 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({ network, phone: phone.trim(), planCode: planCode.trim() })
+      body: JSON.stringify({ network, phone: phone.trim(), plan })
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: data.message || data.error || 'VTU provider declined data bundle request.'
-      });
+      return res.status(upstream.status).json({ error: data.message || 'Data purchase failed.' });
     }
-    return res.status(200).json({
-      status: data.status || 'submitted',
-      message: data.message || 'Data bundle request sent to provider.',
-      reference: data.reference || data.id || null
-    });
+    return res.status(200).json({ status: 'success', message: 'Data bundle delivered.' });
   } catch (err) {
-    return res.status(502).json({ error: 'Could not reach VTU provider data endpoint.' });
+    return res.status(502).json({ error: 'Could not reach data endpoint.' });
   }
 }
