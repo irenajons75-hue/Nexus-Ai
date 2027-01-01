@@ -3,7 +3,7 @@
 Full-stack VTU & Utility Payments app built with **Nexus AI Builder**.
 
 ## Features & Endpoints
-- `index.html` — Frontend UI with Sign Up, Login, Forgot Password (Resend API), Airtime, Data, Cable TV, and Electricity payments.
+- `index.html` — Frontend UI with Sign Up, Login, Forgot Password (Resend API), Airtime, Data, Cable TV, Electricity, Deposit Bank Transfer with Screenshot & Sender details, and Admin API & Deposit Confirmation.
 - `api/balance.js` — `GET /api/balance` (Wallet balance check)
 - `api/airtime.js` — `POST /api/airtime` (Airtime topup)
 - `api/data.js` — `POST /api/data` (Data bundle purchase)
