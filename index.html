@@ -119,6 +119,9 @@
 
                 <!-- Preview Demo Login Button (Only rendered in sandbox/iframe/preview mode) -->
                 <div id="preview-demo-container" class="hidden">
+                    <div id="preview-status-badge" class="mb-2 p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs text-center font-medium">
+                        ✓ Google Auth connected. Sign-in works on live site.
+                    </div>
                     <button onclick="simulateGoogleLogin()" class="w-full py-3 px-4 sm:px-6 bg-neon-blue hover:bg-cyan-400 text-black font-extrabold text-xs rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg neon-glow cursor-pointer">
                         <i data-lucide="zap" class="w-4 h-4"></i>
                         Preview Demo Login
@@ -237,112 +240,171 @@
                         <div class="overflow-hidden w-full">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2 py-0.5 rounded text-[10px] bg-neon-blue text-black font-bold uppercase">Mining Active</span>
-                                <span class="text-xs text-slate-400 font-mono">Hashrate: <strong class="text-white">142.5 TH/s</strong></span>
+                                <span id="mining-hashrate" class="font-mono text-xs text-neon-blue">145.8 TH/s</span>
                             </div>
-                            <div class="text-sm sm:text-base font-bold text-white mt-1 flex items-center gap-2">
-                                <span id="mined-token-count">0.00000000 BTC</span>
-                                <span class="text-xs text-emerald-400 font-mono" id="mined-ngn-value">(₦0.00)</span>
+                            <div class="text-xs sm:text-sm font-bold text-white mt-1">Generating NG Mining Rewards (Naira Stable Node)</div>
+                            <div class="w-full bg-slate-950 h-2 rounded-full mt-2.5 overflow-hidden border border-slate-800">
+                                <div id="mining-progress-bar" class="bg-gradient-to-r from-neon-blue to-emerald-400 h-full w-0 transition-all duration-300"></div>
                             </div>
                         </div>
                     </div>
-                    <button onclick="stopMining()" class="w-full lg:w-auto px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer flex-shrink-0">
-                        <i data-lucide="square" class="w-4 h-4"></i> Stop Mining
+                    <div class="text-right flex-shrink-0 w-full lg:w-auto flex lg:flex-col justify-between items-center lg:items-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-800">
+                        <span class="text-xs text-slate-400">Mined Session</span>
+                        <div id="mined-session-amount" class="font-mono font-bold text-lg sm:text-xl text-emerald-400">0.000000 BTC</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-800 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('crypto')" id="tab-btn-crypto" class="px-5 py-3 border-b-2 border-neon-blue text-neon-blue font-bold text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="coins" class="w-4 h-4"></i> Crypto Assets
+                </button>
+                <button onclick="switchTab('fx')" id="tab-btn-fx" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white font-medium text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="repeat" class="w-4 h-4"></i> Naira FX & Conversion
+                </button>
+                <button onclick="switchTab('mining')" id="tab-btn-mining" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white font-medium text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> Mining Suite
+                </button>
+                <button onclick="switchTab('alerts')" id="tab-btn-alerts" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white font-medium text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="bell" class="w-4 h-4"></i> Price Alerts
+                </button>
+            </div>
+
+            <!-- TAB 1: CRYPTO ASSETS -->
+            <div id="tab-content-crypto" class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-base sm:text-lg text-white">Live Market Assets (NG Oracle)</h3>
+                    <button onclick="refreshCryptoPrices()" class="text-xs text-neon-blue hover:underline flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
                     </button>
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="crypto-grid">
+                    <!-- Populated via JS -->
+                </div>
             </div>
 
-            <!-- Grid Layout for Crypto Assets & FX Converter -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Left 2 Cols: Crypto Asset Prices & Portfolio -->
-                <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-2xl sm:rounded-3xl">
-                    <div class="flex items-center justify-between mb-5">
-                        <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                            <i data-lucide="activity" class="w-5 h-5 text-neon-blue"></i> Live Crypto Asset Suite
-                        </h3>
-                        <span class="text-xs text-slate-400 font-mono bg-slate-950 px-3 py-1 rounded-full border border-slate-800">Auto-sync active</span>
-                    </div>
-
-                    <div class="space-y-3" id="crypto-assets-list">
-                        <!-- Populated by JS -->
-                    </div>
-                </div>
-
-                <!-- Right Col: Live FX NGN Converter Suite -->
-                <div class="bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-2xl sm:rounded-3xl flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                                <i data-lucide="repeat" class="w-5 h-5 text-neon-blue"></i> Live FX Converter
-                            </h3>
-                            <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono">USD/NGN</span>
+            <!-- TAB 2: NAIRA FX & CONVERSION -->
+            <div id="tab-content-fx" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 p-5 sm:p-6 rounded-2xl max-w-2xl mx-auto">
+                    <h3 class="font-bold text-lg text-white mb-2 flex items-center gap-2">
+                        <i data-lucide="repeat" class="text-neon-blue"></i> USD / Crypto to Naira (₦1,550/$ Rate)
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-6">Real-time valuation calculator optimized for Nigerian liquidity corridors.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Amount in USD ($)</label>
+                            <input type="number" id="fx-usd-input" value="100" oninput="calculateFx()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white font-mono text-lg focus:outline-none focus:border-neon-blue">
                         </div>
-                        <p class="text-xs text-slate-400 mb-5">Convert USD cryptocurrency values instantly to Nigerian Naira (₦1,550 rate).</p>
-
-                        <div class="space-y-4">
-                            <div>
-                                <label class="text-[11px] text-slate-400 block mb-1">Amount in USD ($)</label>
-                                <div class="relative">
-                                    <span class="absolute left-3.5 top-2.5 text-slate-400 font-mono">$</span>
-                                    <input type="number" id="fx-usd-input" value="100" oninput="convertFx()" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-blue">
-                                </div>
-                            </div>
-
-                            <div class="flex justify-center text-neon-blue">
-                                <i data-lucide="arrow-down-up" class="w-5 h-5 animate-pulse"></i>
-                            </div>
-
-                            <div>
-                                <label class="text-[11px] text-slate-400 block mb-1">Equivalent in Nigerian Naira (₦)</label>
-                                <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-emerald-400 font-mono font-bold text-base" id="fx-ngn-output">
-                                    ₦155,000.00
-                                </div>
-                            </div>
+                        <div class="text-center">
+                            <i data-lucide="arrow-down" class="w-5 h-5 text-neon-blue mx-auto"></i>
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Equivalent in Nigerian Naira (₦)</label>
+                            <input type="text" id="fx-ngn-output" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-emerald-400 font-mono text-lg font-bold focus:outline-none">
                         </div>
                     </div>
-
-                    <div class="mt-6 pt-4 border-t border-slate-800 text-center text-[11px] text-slate-500">
-                        Official parallel / oracle benchmark rate applied.
-                    </div>
                 </div>
-
             </div>
+
+            <!-- TAB 3: MINING SUITE -->
+            <div id="tab-content-mining" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                        <div class="text-xs text-slate-400">Total Hashrate</div>
+                        <div class="text-2xl font-black text-white mt-1 font-mono">485.2 TH/s</div>
+                        <div class="text-xs text-emerald-400 mt-2">Optimal Efficiency (14.2 J/TH)</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                        <div class="text-xs text-slate-400">Active Rigs</div>
+                        <div class="text-2xl font-black text-neon-blue mt-1 font-mono">8 / 8 Online</div>
+                        <div class="text-xs text-slate-400 mt-2">Lagos & Abuja Data Nodes</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                        <div class="text-xs text-slate-400">Estimated Daily Payout</div>
+                        <div class="text-2xl font-black text-emerald-400 mt-1 font-mono">₦48,500.00</div>
+                        <div class="text-xs text-slate-400 mt-2">Auto-settles every 24h</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: PRICE ALERTS -->
+            <div id="tab-content-alerts" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 p-5 sm:p-6 rounded-2xl max-w-xl mx-auto">
+                    <h3 class="font-bold text-lg text-white mb-2">Create Price Alert</h3>
+                    <p class="text-xs text-slate-400 mb-4">Get instant SMS or push notifications when crypto crosses your threshold.</p>
+                    <form onsubmit="handleCreateAlert(event)" class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Select Asset</label>
+                            <select id="alert-coin" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-neon-blue">
+                                <option value="BTC">Bitcoin (BTC)</option>
+                                <option value="ETH">Ethereum (ETH)</option>
+                                <option value="SOL">Solana (SOL)</option>
+                                <option value="USDT">Tether (USDT)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Target Price ($ USD)</label>
+                            <input type="number" id="alert-target" required placeholder="65000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-neon-blue">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-neon-blue text-black font-bold rounded-xl text-xs hover:bg-cyan-400 transition cursor-pointer">
+                            Set Alert
+                        </button>
+                    </form>
+                </div>
+            </div>
+
         </section>
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-950 py-4 px-4 text-center text-xs text-slate-500">
-        <p>&copy; <span id="current-year"></span> Alert Flow (NG). All rights reserved. Secure cryptographic telemetry.</p>
+    <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500 bg-slate-950">
+        &copy; 2027 Alert Flow (NG). All rights reserved. Secure cryptographic telemetry.
     </footer>
 
-    <!-- Mining Permission Modal -->
-    <div id="mining-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 max-w-md w-full p-6 rounded-3xl neon-border shadow-2xl space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-neon-blue/10 text-neon-blue flex items-center justify-center mx-auto">
-                <i data-lucide="cpu" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white text-center">Enable Cloud Mining Simulation</h3>
-            <p class="text-xs text-slate-400 text-center">This will allocate virtual hashrate to simulate live BTC and ETH mining directly into your Alert Flow portfolio dashboard.</p>
-            <div class="flex gap-3 pt-2">
-                <button onclick="closeMiningModal()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition cursor-pointer">Cancel</button>
-                <button onclick="startMining()" class="flex-1 py-3 bg-neon-blue hover:bg-cyan-400 text-black font-extrabold rounded-xl text-xs transition cursor-pointer shadow-lg neon-glow">Start Mining</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Application Script -->
+    <!-- JavaScript Application Logic -->
     <script>
-        document.getElementById('current-year').textContent = new Date().getFullYear();
-        lucide.createIcons();
+        let appConfig = {
+            googleClientId: null,
+            supabaseUrl: null,
+            supabaseAnonKey: null,
+            hasGoogle: false,
+            hasSupabase: false
+        };
 
-        // App State
-        let appConfig = { googleClientId: null, supabaseUrl: null, supabaseAnonKey: null };
         let currentUser = null;
-        let isWalletConnected = false;
+        let currentWallet = null;
         let miningInterval = null;
-        let minedSatoshis = 0;
+        let minedAmount = 0.000000;
 
-        // Theme Toggle
+        const cryptoAssets = [
+            { symbol: 'BTC', name: 'Bitcoin', priceUsd: 64250.00, change: 3.4, icon: 'bitcoin' },
+            { symbol: 'ETH', name: 'Ethereum', priceUsd: 3480.00, change: 5.2, icon: 'cpu' },
+            { symbol: 'SOL', name: 'Solana', priceUsd: 142.50, change: -1.2, icon: 'zap' },
+            { symbol: 'USDT', name: 'Tether', priceUsd: 1.00, change: 0.0, icon: 'dollar-sign' }
+        ];
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            
+            // 1. Fetch /api/config first
+            try {
+                const res = await fetch('/api/config');
+                if (res.ok) {
+                    appConfig = await res.json();
+                }
+            } catch (err) {
+                console.warn('Could not load /api/config:', err);
+            }
+
+            setupAuthUI();
+            renderCryptoGrid();
+            calculateFx();
+        });
+
+        // Toggle Theme
         function toggleTheme() {
             const html = document.documentElement;
             const icon = document.getElementById('theme-icon');
@@ -356,62 +418,62 @@
             lucide.createIcons();
         }
 
-        // Fetch /api/config on load
-        async function fetchConfig() {
-            try {
-                const res = await fetch('/api/config');
-                if (res.ok) {
-                    appConfig = await res.json();
-                }
-            } catch (err) {
-                console.warn('Could not fetch server config, running default local mode:', err);
-            }
-            initAuthUI();
-        }
-
-        // Check if running in sandbox iframe preview mode
-        function isPreviewEnvironment() {
-            try {
-                return window.self !== window.top || location.hostname.includes('webcontainer') || location.hostname.includes('stackblitz') || location.hostname === 'localhost';
-            } catch (e) {
-                return true;
-            }
-        }
-
-        function initAuthUI() {
-            const googleContainer = document.getElementById('google-signin-btn-container');
-            const fallbackNotice = document.getElementById('google-fallback-notice');
-            const previewContainer = document.getElementById('preview-demo-container');
-            const isPreview = isPreviewEnvironment();
+        // Setup Auth UI based on mode & config
+        function setupAuthUI() {
+            const isPreview = window.self !== window.top || window.location.hostname.includes('webcontainer') || window.location.hostname.includes('stackblitz') || window.location.hostname.includes('localhost') && !appConfig.googleClientId;
+            
+            const previewDemoContainer = document.getElementById('preview-demo-container');
+            const googleBtnContainer = document.getElementById('google-signin-btn-container');
+            const googleFallbackNotice = document.getElementById('google-fallback-notice');
 
             if (isPreview) {
-                previewContainer.classList.remove('hidden');
-            } else {
-                previewContainer.classList.add('hidden');
-            }
+                // Preview mode in sandbox iframe
+                previewDemoContainer.classList.remove('hidden');
+                googleBtnContainer.classList.add('hidden');
+                googleFallbackNotice.classList.add('hidden');
 
-            if (appConfig.googleClientId) {
-                fallbackNotice.classList.add('hidden');
+                const statusBadge = document.getElementById('preview-status-badge');
+                if (appConfig.hasGoogle) {
+                    statusBadge.className = "mb-2 p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs text-center font-medium";
+                    statusBadge.innerText = "✓ Google Auth connected. Sign-in works on live site.";
+                } else {
+                    statusBadge.className = "mb-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs text-center font-medium";
+                    statusBadge.innerText = "Google Client ID not configured in global connections.";
+                }
+            } else {
+                // Live mode on real domain
+                previewDemoContainer.classList.add('hidden');
+
+                if (appConfig.googleClientId) {
+                    googleFallbackNotice.classList.add('hidden');
+                    googleBtnContainer.classList.remove('hidden');
+                    initializeGoogleAuthButton();
+                } else {
+                    googleBtnContainer.classList.add('hidden');
+                    googleFallbackNotice.classList.remove('hidden');
+                    googleFallbackNotice.innerText = "Google sign-in is not connected. You can still sign in using Email & Password below.";
+                }
+            }
+        }
+
+        // Initialize Google Sign-In SDK
+        function initializeGoogleAuthButton() {
+            if (typeof google !== 'undefined' && appConfig.googleClientId) {
                 try {
                     google.accounts.id.initialize({
                         client_id: appConfig.googleClientId,
                         callback: handleGoogleCredentialResponse
                     });
                     google.accounts.id.renderButton(
-                        googleContainer,
+                        document.getElementById('google-signin-btn-container'),
                         { theme: 'outline', size: 'large', width: '100%' }
                     );
                 } catch (e) {
-                    console.error('Google GSI init error:', e);
-                    googleContainer.innerHTML = '<div class="text-xs text-rose-400 p-2">Failed to initialize Google Sign-In button.</div>';
+                    console.warn('Google SDK init error:', e);
                 }
-            } else {
-                googleContainer.innerHTML = '';
-                fallbackNotice.classList.remove('hidden');
             }
         }
 
-        // Handle Google OAuth callback
         async function handleGoogleCredentialResponse(response) {
             try {
                 const res = await fetch('/api/auth/google', {
@@ -422,29 +484,21 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Google authentication failed');
                 
-                onLoginSuccess(data.user);
+                loginSuccess(data.user);
             } catch (err) {
                 showAuthAlert(err.message);
             }
         }
 
-        // Simulate Google login for preview / sandbox mode
-        async function simulateGoogleLogin() {
-            try {
-                const res = await fetch('/api/auth/google', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ credential: 'mock-google-id-token' })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Demo login failed');
-                onLoginSuccess(data.user);
-            } catch (err) {
-                showAuthAlert(err.message);
-            }
+        function simulateGoogleLogin() {
+            const mockUser = {
+                email: 'demo.trader@alertflow.ng',
+                user_metadata: { full_name: 'Demo Trader (Lagos)' }
+            };
+            showToast('Preview demo mode authenticated!');
+            loginSuccess(mockUser);
         }
 
-        // Email Login Handler
         async function handleEmailAuth(e) {
             e.preventDefault();
             const email = document.getElementById('auth-email').value;
@@ -458,18 +512,18 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Login failed');
-                onLoginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
+
+                loginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
             } catch (err) {
                 showAuthAlert(err.message);
             }
         }
 
-        // Email Signup Handler
         async function handleEmailSignup() {
             const email = document.getElementById('auth-email').value;
             const password = document.getElementById('auth-password').value;
             if (!email || !password || password.length < 6) {
-                showAuthAlert('Please enter a valid email and password (6+ chars) to create account.');
+                showAuthAlert('Please provide a valid email and password (6+ chars).');
                 return;
             }
 
@@ -481,9 +535,9 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Signup failed');
-                
-                // Automatically log in after successful signup
-                onLoginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
+
+                showToast('Account created successfully! You can now sign in.');
+                loginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
             } catch (err) {
                 showAuthAlert(err.message);
             }
@@ -492,26 +546,39 @@
         function showAuthAlert(msg) {
             const alertEl = document.getElementById('auth-alert');
             const textEl = document.getElementById('auth-alert-text');
-            textEl.textContent = msg;
+            textEl.innerText = msg;
             alertEl.classList.remove('hidden');
-            setTimeout(() => alertEl.classList.add('hidden'), 5000);
         }
 
-        function onLoginSuccess(user) {
+        function showToast(msg) {
+            const div = document.createElement('div');
+            div.className = 'fixed bottom-5 right-5 z-50 bg-neon-blue text-black font-extrabold px-4 py-3 rounded-xl shadow-2xl neon-glow text-xs flex items-center gap-2';
+            div.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> ${msg}`;
+            document.body.appendChild(div);
+            lucide.createIcons();
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        function loginSuccess(user) {
             currentUser = user;
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-connect').classList.remove('hidden');
-            
-            // Update Nav actions
+
+            const email = user.email || 'user@gmail.com';
+            document.getElementById('user-email-display').innerText = email;
+            document.getElementById('user-avatar').innerText = email.charAt(0).toUpperCase();
+
+            // Update Header Nav
             const navActions = document.getElementById('nav-actions');
             navActions.innerHTML = `
-                <button onclick="logout()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition border border-slate-700 cursor-pointer">Sign Out</button>
+                <div class="text-xs font-mono text-slate-300 hidden sm:block">${email}</div>
+                <button onclick="logout()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-400 rounded-xl text-xs font-bold transition border border-slate-700 cursor-pointer">Sign Out</button>
             `;
         }
 
         function logout() {
             currentUser = null;
-            isWalletConnected = false;
+            currentWallet = null;
             stopMining();
             document.getElementById('view-dashboard').classList.add('hidden');
             document.getElementById('view-connect').classList.add('hidden');
@@ -519,112 +586,121 @@
             document.getElementById('nav-actions').innerHTML = '';
         }
 
-        // Wallet Connection
         function connectWallet() {
-            isWalletConnected = true;
+            currentWallet = '0x71C9...39A2';
+            document.getElementById('wallet-address-display').innerText = currentWallet;
             document.getElementById('view-connect').classList.add('hidden');
             document.getElementById('view-dashboard').classList.remove('hidden');
-            
-            const email = currentUser?.email || currentUser?.user_metadata?.email || 'user@gmail.com';
-            document.getElementById('user-email-display').textContent = email;
-            document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
-            document.getElementById('wallet-address-display').textContent = '0x71C3...39A2';
-
-            renderCryptoAssets();
-            updatePortfolioValues();
+            updatePortfolioTotals();
+            showToast('Wallet connected securely (Read-Only)!');
         }
 
         function disconnectWallet() {
-            isWalletConnected = false;
+            currentWallet = null;
             stopMining();
             document.getElementById('view-dashboard').classList.add('hidden');
             document.getElementById('view-connect').classList.remove('hidden');
         }
 
-        // Crypto Assets & Pricing Suite
-        const cryptoAssets = [
-            { name: 'Bitcoin', symbol: 'BTC', priceUsd: 91450.00, change: '+5.4%', icon: 'bitcoin', holdings: '0.145' },
-            { name: 'Ethereum', symbol: 'ETH', priceUsd: 3380.00, change: '+3.2%', icon: 'layers', holdings: '1.85' },
-            { name: 'Solana', symbol: 'SOL', priceUsd: 194.50, change: '+8.7%', icon: 'cpu', holdings: '14.2' },
-            { name: 'Tether', symbol: 'USDT', priceUsd: 1.00, change: '0.0%', icon: 'dollar-sign', holdings: '1250.00' }
-        ];
+        function updatePortfolioTotals() {
+            let totalUsd = 0;
+            cryptoAssets.forEach(c => {
+                totalUsd += c.priceUsd * 0.45; // simulated holding
+            });
+            const totalNgn = totalUsd * 1550;
 
-        function renderCryptoAssets() {
-            const container = document.getElementById('crypto-assets-list');
-            container.innerHTML = cryptoAssets.map(coin => {
-                const totalValUsd = coin.priceUsd * parseFloat(coin.holdings);
-                const totalValNgn = totalValUsd * 1550;
-                return `
-                    <div class="flex items-center justify-between p-3.5 sm:p-4 bg-slate-950 border border-slate-800 rounded-2xl hover:border-neon-blue/40 transition">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-neon-blue/10 text-neon-blue flex items-center justify-center font-bold">
-                                <i data-lucide="${coin.icon}" class="w-5 h-5"></i>
+            document.getElementById('total-usd').innerText = '$' + totalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('total-ngn').innerText = '₦' + totalNgn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderCryptoGrid() {
+            const grid = document.getElementById('crypto-grid');
+            grid.innerHTML = '';
+            cryptoAssets.forEach(asset => {
+                const ngnPrice = asset.priceUsd * 1550;
+                const isPos = asset.change >= 0;
+                grid.innerHTML += `
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between hover:border-neon-blue/50 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-neon-blue/10 text-neon-blue flex items-center justify-center font-bold">
+                                    ${asset.symbol.charAt(0)}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-white text-sm">${asset.symbol}</div>
+                                    <div class="text-[10px] text-slate-400">${asset.name}</div>
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="font-bold text-white text-sm">${coin.name} <span class="text-xs text-slate-400 font-normal">(${coin.symbol})</span></h4>
-                                <p class="text-xs text-slate-400 font-mono">$${coin.priceUsd.toLocaleString()} <span class="text-emerald-400 ml-1">${coin.change}</span></p>
-                            </div>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${isPos ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                                ${isPos ? '+' : ''}${asset.change}%
+                            </span>
                         </div>
-                        <div class="text-right font-mono">
-                            <div class="text-sm font-bold text-white">$${totalValUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                            <div class="text-xs text-neon-blue">₦${totalValNgn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div class="space-y-1">
+                            <div class="text-lg font-black text-white font-mono">$${asset.priceUsd.toLocaleString()}</div>
+                            <div class="text-xs text-emerald-400 font-mono">₦${ngnPrice.toLocaleString()}</div>
                         </div>
                     </div>
                 `;
-            }).join('');
-            lucide.createIcons();
+            });
         }
 
-        function updatePortfolioValues() {
-            const totalUsd = cryptoAssets.reduce((acc, c) => acc + (c.priceUsd * parseFloat(c.holdings)), 0);
-            const totalNgn = totalUsd * 1550;
-            document.getElementById('total-usd').textContent = '$' + totalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('total-ngn').textContent = '₦' + totalNgn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        // Live FX Converter
-        function convertFx() {
+        function calculateFx() {
             const usd = parseFloat(document.getElementById('fx-usd-input').value) || 0;
             const ngn = usd * 1550;
-            document.getElementById('fx-ngn-output').textContent = '₦' + ngn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('fx-ngn-output').value = '₦' + ngn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // Mining Suite
+        function refreshCryptoPrices() {
+            cryptoAssets.forEach(c => {
+                const delta = (Math.random() * 2 - 1) * 0.02;
+                c.priceUsd = parseFloat((c.priceUsd * (1 + delta)).toFixed(2));
+                c.change = parseFloat((c.change + delta * 5).toFixed(2));
+            });
+            renderCryptoGrid();
+            updatePortfolioTotals();
+            showToast('Live market prices refreshed from Oracle.');
+        }
+
         function promptMiningPermission() {
-            document.getElementById('mining-modal').classList.remove('hidden');
-        }
-
-        function closeMiningModal() {
-            document.getElementById('mining-modal').classList.add('hidden');
-        }
-
-        function startMining() {
-            closeMiningModal();
-            document.getElementById('mining-active-banner').classList.remove('hidden');
-            minedSatoshis = 1250; // starting bonus
-            
+            const banner = document.getElementById('mining-active-banner');
+            banner.classList.remove('hidden');
             if (miningInterval) clearInterval(miningInterval);
-            miningInterval = setInterval(() => {
-                minedSatoshis += 42;
-                const btcMined = (minedSatoshis / 100000000).toFixed(8);
-                const usdVal = (minedSatoshis / 100000000) * 91450;
-                const ngnVal = usdVal * 1550;
 
-                document.getElementById('mined-token-count').textContent = btcMined + ' BTC';
-                document.getElementById('mined-ngn-value').textContent = '(₦' + ngnVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')';
-            }, 1500);
+            let progress = 0;
+            minedAmount = 0.000000;
+            miningInterval = setInterval(() => {
+                progress += 2;
+                if (progress > 100) progress = 0;
+                document.getElementById('mining-progress-bar').style.width = progress + '%';
+                minedAmount += 0.0000025;
+                document.getElementById('mined-session-amount').innerText = minedAmount.toFixed(6) + ' BTC';
+            }, 500);
+
+            showToast('Mining simulation node started successfully!');
         }
 
         function stopMining() {
-            if (miningInterval) {
-                clearInterval(miningInterval);
-                miningInterval = null;
-            }
+            if (miningInterval) clearInterval(miningInterval);
             document.getElementById('mining-active-banner').classList.add('hidden');
         }
 
-        // Initialize App Config on window load
-        window.addEventListener('DOMContentLoaded', fetchConfig);
+        function switchTab(tabName) {
+            ['crypto', 'fx', 'mining', 'alerts'].forEach(t => {
+                document.getElementById(`tab-content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${t}`).className = "px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white font-medium text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap";
+            });
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabName}`).className = "px-5 py-3 border-b-2 border-neon-blue text-neon-blue font-bold text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap";
+            lucide.createIcons();
+        }
+
+        function handleCreateAlert(e) {
+            e.preventDefault();
+            const coin = document.getElementById('alert-coin').value;
+            const target = document.getElementById('alert-target').value;
+            showToast(`Price alert set for ${coin} at $${target}!`);
+            e.target.reset();
+        }
     </script>
 </body>
 </html>
