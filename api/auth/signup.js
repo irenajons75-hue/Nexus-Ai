@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     if (!r.ok) {
       return res.status(r.status).json({ error: data.msg || data.error_description || data.error || 'Signup failed' });
     }
-    return res.status(200).json({ ok: true, user: data.user || null, message: 'Account created! Check email if confirmation is enabled.' });
+    return res.status(200).json({ ok: true, user: data.user || null, message: 'Account created successfully!' });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Auth service unreachable.' });
   }
