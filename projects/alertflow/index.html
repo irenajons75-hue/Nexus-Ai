@@ -45,7 +45,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
     </style>
 </head>
-<body class="bg-neon-dark text-slate-100 min-h-screen flex flex-col justify-between selection:bg-neon-blue selection:text-black">
+<body class="bg-neon-dark text-slate-100 dark:bg-neon-dark dark:text-slate-100 bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between selection:bg-neon-blue selection:text-black transition-colors duration-200">
 
     <!-- Top Security & Exchange Rate Banner -->
     <div class="bg-slate-900 border-b border-slate-800 py-2.5 px-4 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -53,14 +53,14 @@
             <i data-lucide="shield-alert" class="w-4 h-4 text-neon-blue flex-shrink-0"></i>
             <span><strong class="text-neon-blue">Security Notice:</strong> Alert Flow will never ask for your seed phrase or private keys. Read-only connection guaranteed.</span>
         </div>
-        <div class="flex items-center gap-3 font-mono text-[11px] bg-slate-950 px-3 py-1 rounded-full border border-slate-800">
+        <div class="flex items-center gap-3 font-mono text-[11px] bg-slate-950 px-3 py-1 rounded-full border border-slate-800 text-slate-300">
             <span class="text-emerald-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live FX:</span>
             <span>$1 = ₦1,550.00</span>
         </div>
     </div>
 
     <!-- Header / Navbar -->
-    <header class="border-b border-slate-800 bg-neon-dark/85 backdrop-blur-md sticky top-0 z-40">
+    <header class="border-b border-slate-800 bg-neon-dark/85 backdrop-blur-md sticky top-0 z-40 transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-neon-blue/10 neon-border flex items-center justify-center text-neon-blue">
@@ -73,8 +73,15 @@
             </div>
 
             <!-- Right Nav Actions -->
-            <div class="flex items-center gap-3" id="nav-actions">
-                <!-- Dynamically populated based on auth state -->
+            <div class="flex items-center gap-3">
+                <!-- Theme Toggle Button -->
+                <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700 cursor-pointer flex items-center justify-center" title="Toggle Light/Dark Mode">
+                    <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+                </button>
+
+                <div id="nav-actions" class="flex items-center gap-3">
+                    <!-- Dynamically populated based on auth state -->
+                </div>
             </div>
         </div>
     </header>
@@ -258,112 +265,38 @@
                             <i data-lucide="coins" class="w-5 h-5 text-neon-blue"></i>
                             Asset Balances & Staking
                         </h3>
-                        <span class="text-xs text-slate-400 font-mono">Auto-syncing via Oracle</span>
+                        <button onclick="refreshPrices()" class="text-xs text-neon-blue hover:underline flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Oracles
+                        </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- ETH Card -->
-                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold">Ξ</div>
-                                <div>
-                                    <h4 class="font-bold text-white">Ethereum</h4>
-                                    <span class="text-xs text-slate-400 font-mono">ETH</span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="font-mono font-bold text-white" id="asset-eth-bal">1.45 ETH</div>
-                                <div class="text-xs text-slate-400 font-mono" id="asset-eth-usd">$3,770.00</div>
-                            </div>
-                        </div>
-
-                        <!-- BTC Card -->
-                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">₿</div>
-                                <div>
-                                    <h4 class="font-bold text-white">Bitcoin</h4>
-                                    <span class="text-xs text-slate-400 font-mono">BTC</span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="font-mono font-bold text-white" id="asset-btc-bal">0.085 BTC</div>
-                                <div class="text-xs text-slate-400 font-mono" id="asset-btc-usd">$5,525.00</div>
-                            </div>
-                        </div>
-
-                        <!-- SOL Card -->
-                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold">S</div>
-                                <div>
-                                    <h4 class="font-bold text-white">Solana</h4>
-                                    <span class="text-xs text-slate-400 font-mono">SOL</span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="font-mono font-bold text-white" id="asset-sol-bal">14.2 SOL</div>
-                                <div class="text-xs text-slate-400 font-mono" id="asset-sol-usd">$2,272.00</div>
-                            </div>
-                        </div>
-
-                        <!-- USDT Card -->
-                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">₮</div>
-                                <div>
-                                    <h4 class="font-bold text-white">Tether</h4>
-                                    <span class="text-xs text-slate-400 font-mono">USDT</span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="font-mono font-bold text-white" id="asset-usdt-bal">1,250 USDT</div>
-                                <div class="text-xs text-slate-400 font-mono" id="asset-usdt-usd">$1,250.00</div>
-                            </div>
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="crypto-cards-grid">
+                        <!-- Populated by JS -->
                     </div>
                 </div>
 
-                <!-- Live Activity Feed / Flow (1 col) -->
-                <div class="space-y-4">
-                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <i data-lucide="activity" class="w-5 h-5 text-neon-blue"></i>
-                        Flow Activity & Alerts
-                    </h3>
-
-                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4 max-h-96 overflow-y-auto" id="activity-feed">
-                        <div class="flex items-start gap-3 text-xs border-b border-slate-800 pb-3">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-                            </div>
-                            <div>
-                                <div class="font-semibold text-white">Deposit Confirmed</div>
-                                <div class="text-slate-400">Received 0.05 BTC from external vault</div>
-                                <div class="text-[10px] text-slate-500 mt-1 font-mono">2 mins ago</div>
+                <!-- Alert Flow Timeline (1 col) -->
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="activity" class="w-5 h-5 text-neon-blue"></i>
+                                Live Flow Ticker
+                            </h3>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        </div>
+                        <div class="space-y-3 font-mono text-xs" id="ticker-feed">
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                                <span class="text-slate-400">[00:00:12] NODE_SYNC</span>
+                                <span class="text-emerald-400">+1.24 ETH</span>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="flex items-start gap-3 text-xs border-b border-slate-800 pb-3">
-                            <div class="w-7 h-7 rounded-lg bg-neon-blue/10 text-neon-blue flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <i data-lucide="zap" class="w-4 h-4"></i>
-                            </div>
-                            <div>
-                                <div class="font-semibold text-white">Mining Reward Claimed</div>
-                                <div class="text-slate-400">12.50 USDT credited to main balance</div>
-                                <div class="text-[10px] text-slate-500 mt-1 font-mono">18 mins ago</div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-3 text-xs">
-                            <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            </div>
-                            <div>
-                                <div class="font-semibold text-white">Security Scan Passed</div>
-                                <div class="text-slate-400">Read-only vault audit verified</div>
-                                <div class="text-[10px] text-slate-500 mt-1 font-mono">1 hour ago</div>
-                            </div>
-                        </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                        <button onclick="triggerCustomAlert()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                            Simulate Price Alert
+                        </button>
                     </div>
                 </div>
 
@@ -374,105 +307,173 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-500">
-        <p>© 2025 Alert Flow (Nigeria). Secure Crypto Tracker & Mining Suite. All rights reserved.</p>
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>&copy; 2025 ALERT FLOW. Built for Nigerian Crypto & Mining Operators.</div>
+            <div class="flex items-center gap-4">
+                <span class="text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Read-Only Verified</span>
+                <span class="text-slate-400">SSL Secure</span>
+            </div>
+        </div>
     </footer>
 
-    <!-- JavaScript Application Logic -->
+    <!-- App JavaScript Logic -->
     <script>
-        // State Management
-        let appState = {
-            isAuthenticated: false,
-            userEmail: '',
-            walletConnected: false,
-            walletAddress: '0x71C8...39A2',
-            miningActive: false,
-            miningTimer: 30,
-            miningInterval: null
-        };
-
-        // Initialize Lucide Icons
-        document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            checkPreviewEnvironment();
-            initGoogleAuthSafely();
-            updateNavActions();
-        });
-
-        function checkPreviewEnvironment() {
-            const isPreview = window.self !== window.top || location.protocol === 'blob:' || location.hostname.includes('webcontainer') || location.hostname.includes('preview') || location.hostname.includes('lovable') || location.hostname.includes('bolt');
-            const demoContainer = document.getElementById('preview-demo-container');
-            const fallbackNotice = document.getElementById('google-fallback-notice');
-            
-            if (isPreview || !window.GOOGLE_CLIENT_ID) {
-                if (demoContainer) demoContainer.classList.remove('hidden');
-                if (fallbackNotice && !window.GOOGLE_CLIENT_ID) fallbackNotice.classList.remove('hidden');
+        // Theme Toggle Logic
+        function initTheme() {
+            try {
+                const savedTheme = localStorage.getItem('alertflow_theme');
+                const htmlEl = document.documentElement;
+                const themeIcon = document.getElementById('theme-icon');
+                
+                if (savedTheme === 'light') {
+                    htmlEl.classList.remove('dark');
+                    if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+                } else {
+                    htmlEl.classList.add('dark');
+                    if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+                }
+            } catch (e) {
+                console.warn('Theme init warning:', e);
             }
         }
 
-        function initGoogleAuthSafely() {
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.contains('dark');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (isDark) {
+                htmlEl.classList.remove('dark');
+                try { localStorage.setItem('alertflow_theme', 'light'); } catch (e) {}
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                htmlEl.classList.add('dark');
+                try { localStorage.setItem('alertflow_theme', 'dark'); } catch (e) {}
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Run theme init immediately
+        initTheme();
+
+        // Environment & Preview Detection
+        const isPreview = (() => {
             try {
-                // If window.GOOGLE_CLIENT_ID is not defined or empty, do not initialize Google Identity Services
+                return window.self !== window.top || 
+                       location.protocol === 'blob:' || 
+                       location.hostname.includes('webcontainer.io') ||
+                       location.hostname.includes('stackblitz') ||
+                       location.hostname.includes('bolt.new') ||
+                       location.href.includes('srcdoc');
+            } catch (e) {
+                return true;
+            }
+        })();
+
+        // Application State
+        let currentUser = null;
+        let walletConnected = false;
+        let walletAddress = '0x71C2...39A2';
+        let miningInterval = null;
+
+        // Crypto Assets State
+        let cryptoAssets = [
+            { symbol: 'ETH', name: 'Ethereum', balance: 2.45, priceUSD: 3250.00, change: '+5.4%' },
+            { symbol: 'BTC', name: 'Bitcoin', balance: 0.18, priceUSD: 94200.00, change: '+2.1%' },
+            { symbol: 'SOL', name: 'Solana', balance: 45.20, priceUSD: 185.50, change: '+8.7%' },
+            { symbol: 'USDT', name: 'Tether USD', balance: 1450.00, priceUSD: 1.00, change: '0.0%' }
+        ];
+
+        const FX_RATE = 1550; // USD to NGN
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            if (window.lucide) lucide.createIcons();
+            checkExistingSession();
+            setupAuthView();
+        });
+
+        function setupAuthView() {
+            const googleContainer = document.getElementById('google-signin-btn-container');
+            const fallbackNotice = document.getElementById('google-fallback-notice');
+            const previewContainer = document.getElementById('preview-demo-container');
+
+            if (isPreview) {
+                // Preview Mode: Show Preview Demo Login, hide real google container & fallback notice
+                if (googleContainer) googleContainer.style.display = 'none';
+                if (fallbackNotice) fallbackNotice.classList.add('hidden');
+                if (previewContainer) previewContainer.classList.remove('hidden');
+            } else {
+                // Live Deployed Mode
+                if (previewContainer) previewContainer.classList.add('hidden');
+                // Check if GOOGLE_CLIENT_ID is available. Since this is static HTML, we check if window.GOOGLE_CLIENT_ID is injected or fallback
                 const clientId = window.GOOGLE_CLIENT_ID || '';
-                if (!clientId || typeof google === 'undefined' || !google.accounts) {
-                    console.info('Google Auth skipped: GOOGLE_CLIENT_ID not provided or in preview environment.');
-                    const fallbackNotice = document.getElementById('google-fallback-notice');
+                if (!clientId) {
+                    if (googleContainer) googleContainer.style.display = 'none';
                     if (fallbackNotice) fallbackNotice.classList.remove('hidden');
-                    return;
+                    console.warn('Google Auth warning: GOOGLE_CLIENT_ID is missing from environment. Google Sign-In button hidden.');
+                } else {
+                    initGoogleAuth(clientId);
                 }
+            }
+        }
 
-                google.accounts.id.initialize({
-                    client_id: clientId,
-                    callback: handleGoogleCredentialResponse,
-                    auto_select: false,
-                    cancel_on_tap_outside: true
-                });
-
-                const btnContainer = document.getElementById('google-signin-btn-container');
-                if (btnContainer) {
-                    google.accounts.id.renderButton(btnContainer, {
-                        theme: 'filled_black',
-                        size: 'large',
-                        width: '380',
-                        shape: 'pill'
+        function initGoogleAuth(clientId) {
+            try {
+                if (window.google && window.google.accounts && window.google.accounts.id) {
+                    google.accounts.id.initialize({
+                        client_id: clientId,
+                        callback: handleGoogleCredentialResponse
                     });
+                    const googleContainer = document.getElementById('google-signin-btn-container');
+                    if (googleContainer) {
+                        google.accounts.id.renderButton(googleContainer, {
+                            theme: 'outline',
+                            size: 'large',
+                            width: '100%',
+                            shape: 'rectangular'
+                        });
+                    }
                 }
             } catch (err) {
-                console.warn('Google Auth initialization warning:', err);
+                console.warn('Google Identity initialization error:', err);
                 const fallbackNotice = document.getElementById('google-fallback-notice');
                 if (fallbackNotice) fallbackNotice.classList.remove('hidden');
             }
         }
 
         async function handleGoogleCredentialResponse(response) {
-            if (!response || !response.credential) {
-                showAuthError('Google sign-in token missing.');
-                return;
-            }
             try {
+                showAuthAlert('', false);
                 const res = await fetch('/api/auth/google', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ credential: response.credential })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Google authentication failed.');
+                if (!res.ok) throw new Error(data.error || 'Google authentication failed');
                 
-                const email = data.user?.email || 'google_user@gmail.com';
-                loginSuccess(email);
+                loginSuccess(data.user);
             } catch (err) {
-                showAuthError(err.message || 'Google authentication error.');
+                showAuthAlert(err.message, true);
             }
         }
 
         function simulateGoogleLogin() {
-            loginSuccess('demo.trader@gmail.com');
+            const demoUser = {
+                email: 'preview.operator@alertflow.ng',
+                user_metadata: { full_name: 'Preview Crypto Operator' }
+            };
+            loginSuccess(demoUser);
         }
 
-        async function handleEmailAuth(event) {
-            event.preventDefault();
+        async function handleEmailAuth(e) {
+            e.preventDefault();
             const email = document.getElementById('auth-email').value;
             const password = document.getElementById('auth-password').value;
+            showAuthAlert('', false);
 
             try {
                 const res = await fetch('/api/auth/login', {
@@ -481,10 +482,11 @@
                     body: JSON.stringify({ email, password })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Login failed.');
-                loginSuccess(email);
+                if (!res.ok) throw new Error(data.error || 'Login failed');
+                
+                loginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
             } catch (err) {
-                showAuthError(err.message);
+                showAuthAlert(err.message, true);
             }
         }
 
@@ -492,9 +494,10 @@
             const email = document.getElementById('auth-email').value;
             const password = document.getElementById('auth-password').value;
             if (!email || !password) {
-                showAuthError('Please enter email and password (6+ chars) to create account.');
+                showAuthAlert('Please enter email and password (6+ chars) to create account.', true);
                 return;
             }
+            showAuthAlert('', false);
 
             try {
                 const res = await fetch('/api/auth/signup', {
@@ -503,163 +506,237 @@
                     body: JSON.stringify({ email, password, fullName: email.split('@')[0] })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Signup failed.');
+                if (!res.ok) throw new Error(data.error || 'Signup failed');
+                
                 alert(data.message || 'Account created successfully! You can now sign in.');
+                loginSuccess(data.user || { email, user_metadata: { full_name: email.split('@')[0] } });
             } catch (err) {
-                showAuthError(err.message);
+                showAuthAlert(err.message, true);
             }
         }
 
-        function showAuthError(msg) {
-            const alertEl = document.getElementById('auth-alert');
-            const textEl = document.getElementById('auth-alert-text');
-            if (alertEl && textEl) {
-                textEl.textContent = msg;
-                alertEl.classList.remove('hidden');
+        function showAuthAlert(msg, isError) {
+            const alertBox = document.getElementById('auth-alert');
+            const alertText = document.getElementById('auth-alert-text');
+            if (!msg) {
+                alertBox.classList.add('hidden');
+                return;
             }
+            alertText.textContent = msg;
+            alertBox.classList.remove('hidden');
         }
 
-        function loginSuccess(email) {
-            appState.isAuthenticated = true;
-            appState.userEmail = email;
-            
-            // Update UI Views
+        function loginSuccess(user) {
+            currentUser = user;
+            try {
+                localStorage.setItem('alertflow_user', JSON.stringify(user));
+            } catch (e) {}
+
+            // Transition to Wallet Connect or Dashboard
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-connect').classList.remove('hidden');
-            
-            // Update Profile Info
-            document.getElementById('user-email-display').textContent = email;
-            document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
-            
-            updateNavActions();
+            updateHeaderNav();
         }
 
-        function connectWallet() {
-            appState.walletConnected = true;
-            document.getElementById('view-connect').classList.add('hidden');
-            document.getElementById('view-dashboard').classList.remove('hidden');
-            
-            document.getElementById('wallet-address-display').textContent = appState.walletAddress;
-            updateNavActions();
-            calculatePortfolio();
+        function checkExistingSession() {
+            try {
+                const saved = localStorage.getItem('alertflow_user');
+                if (saved) {
+                    currentUser = JSON.parse(saved);
+                    const walletSaved = localStorage.getItem('alertflow_wallet');
+                    if (walletSaved === 'connected') {
+                        walletConnected = true;
+                        document.getElementById('view-auth').classList.add('hidden');
+                        document.getElementById('view-connect').classList.add('hidden');
+                        document.getElementById('view-dashboard').classList.remove('hidden');
+                        renderDashboard();
+                    } else {
+                        document.getElementById('view-auth').classList.add('hidden');
+                        document.getElementById('view-connect').classList.remove('hidden');
+                    }
+                    updateHeaderNav();
+                }
+            } catch (e) {}
         }
 
-        function disconnectWallet() {
-            appState.walletConnected = false;
-            document.getElementById('view-dashboard').classList.add('hidden');
-            document.getElementById('view-connect').classList.remove('hidden');
-            updateNavActions();
+        function updateHeaderNav() {
+            const navActions = document.getElementById('nav-actions');
+            if (currentUser) {
+                const email = currentUser.email || 'user@alertflow.ng';
+                const initial = email.charAt(0).toUpperCase();
+                navActions.innerHTML = `
+                    <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
+                        <div class="w-7 h-7 rounded-full bg-neon-blue/20 text-neon-blue font-bold flex items-center justify-center text-xs">
+                            ${initial}
+                        </div>
+                        <span class="text-xs text-slate-300 font-mono hidden sm:inline">${email}</span>
+                        <button onclick="handleLogout()" class="ml-2 text-xs text-rose-400 hover:text-rose-300 font-bold cursor-pointer">Sign Out</button>
+                    </div>
+                `;
+            } else {
+                navActions.innerHTML = `
+                    <button onclick="switchView('auth')" class="px-4 py-2 bg-neon-blue/10 hover:bg-neon-blue/20 text-neon-blue font-bold text-xs rounded-xl transition border border-neon-blue/30 cursor-pointer">
+                        Sign In
+                    </button>
+                `;
+            }
+            if (window.lucide) lucide.createIcons();
         }
 
-        function logout() {
-            appState.isAuthenticated = false;
-            appState.walletConnected = false;
-            appState.userEmail = '';
+        function handleLogout() {
+            currentUser = null;
+            walletConnected = false;
+            try {
+                localStorage.removeItem('alertflow_user');
+                localStorage.removeItem('alertflow_wallet');
+            } catch (e) {}
+            if (miningInterval) clearInterval(miningInterval);
             
             document.getElementById('view-dashboard').classList.add('hidden');
             document.getElementById('view-connect').classList.add('hidden');
             document.getElementById('view-auth').classList.remove('hidden');
-            
-            updateNavActions();
+            updateHeaderNav();
+            setupAuthView();
         }
 
-        function updateNavActions() {
-            const nav = document.getElementById('nav-actions');
-            if (!nav) return;
+        function connectWallet() {
+            walletConnected = true;
+            try {
+                localStorage.setItem('alertflow_wallet', 'connected');
+            } catch (e) {}
 
-            if (!appState.isAuthenticated) {
-                nav.innerHTML = `
-                    <span class="text-xs text-slate-400 hidden sm:inline">Secure Access</span>
-                    <button onclick="document.getElementById('auth-email').focus()" class="px-4 py-2 bg-neon-blue/10 hover:bg-neon-blue/20 text-neon-blue font-bold text-xs rounded-xl border border-neon-blue/30 transition cursor-pointer">
-                        Sign In
-                    </button>
-                `;
-            } else {
-                nav.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <span class="hidden sm:inline text-xs text-slate-300 font-mono">${appState.userEmail}</span>
-                        <button onclick="logout()" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-semibold text-xs rounded-xl border border-rose-500/30 transition cursor-pointer">
-                            Sign Out
-                        </button>
+            document.getElementById('view-connect').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            renderDashboard();
+        }
+
+        function disconnectWallet() {
+            walletConnected = false;
+            try {
+                localStorage.removeItem('alertflow_wallet');
+            } catch (e) {}
+            if (miningInterval) clearInterval(miningInterval);
+
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-connect').classList.remove('hidden');
+        }
+
+        function renderDashboard() {
+            if (currentUser) {
+                const email = currentUser.email || 'user@alertflow.ng';
+                document.getElementById('user-email-display').textContent = email;
+                document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
+            }
+            document.getElementById('wallet-address-display').textContent = walletAddress;
+            renderCryptoCards();
+            updatePortfolioTotals();
+        }
+
+        function renderCryptoCards() {
+            const grid = document.getElementById('crypto-cards-grid');
+            grid.innerHTML = cryptoAssets.map(asset => {
+                const totalUSD = asset.balance * asset.priceUSD;
+                const totalNGN = totalUSD * FX_RATE;
+                return `
+                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl hover:border-neon-blue/50 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-neon-blue/10 flex items-center justify-center text-neon-blue font-bold font-mono">
+                                    ${asset.symbol.slice(0, 3)}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">${asset.name}</h4>
+                                    <span class="text-xs text-slate-400 font-mono">${asset.balance} ${asset.symbol}</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-mono bg-emerald-500/10 px-2 py-1 rounded-lg">${asset.change}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between pt-2 border-t border-slate-800/80">
+                            <span class="text-sm font-bold text-white">$${totalUSD.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            <span class="text-xs text-neon-blue font-mono">₦${totalNGN.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                        </div>
                     </div>
                 `;
-            }
+            }).join('');
         }
 
-        function calculatePortfolio() {
-            // Live Prices in USD
-            const prices = { ETH: 2600, BTC: 65000, SOL: 160, USDT: 1 };
-            const bals = { ETH: 1.45, BTC: 0.085, SOL: 14.2, USDT: 1250 };
+        function updatePortfolioTotals() {
+            let totalUSD = cryptoAssets.reduce((acc, a) => acc + (a.balance * a.priceUSD), 0);
+            let totalNGN = totalUSD * FX_RATE;
 
-            const totalUsd = (bals.ETH * prices.ETH) + (bals.BTC * prices.BTC) + (bals.SOL * prices.SOL) + (bals.USDT * prices.USDT);
-            const fxRate = 1550;
-            const totalNgn = totalUsd * fxRate;
+            document.getElementById('total-usd').textContent = '$' + totalUSD.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('total-ngn').textContent = '₦' + totalNGN.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
 
-            document.getElementById('total-usd').textContent = '$' + totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('total-ngn').textContent = '₦' + totalNgn.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-            document.getElementById('asset-eth-usd').textContent = '$' + (bals.ETH * prices.ETH).toLocaleString('en-US', { minimumFractionDigits: 2 });
-            document.getElementById('asset-btc-usd').textContent = '$' + (bals.BTC * prices.BTC).toLocaleString('en-US', { minimumFractionDigits: 2 });
-            document.getElementById('asset-sol-usd').textContent = '$' + (bals.SOL * prices.SOL).toLocaleString('en-US', { minimumFractionDigits: 2 });
-            document.getElementById('asset-usdt-usd').textContent = '$' + (bals.USDT * prices.USDT).toLocaleString('en-US', { minimumFractionDigits: 2 });
+        function refreshPrices() {
+            cryptoAssets = cryptoAssets.map(asset => {
+                const fluctuation = (Math.random() * 0.04) - 0.02; // -2% to +2%
+                const newPrice = asset.priceUSD * (1 + fluctuation);
+                return { ...asset, priceUSD: newPrice };
+            });
+            renderCryptoCards();
+            updatePortfolioTotals();
+            addTickerLog('ORACLE_UPDATE', 'Refreshed live asset price feeds.');
         }
 
         function promptMiningPermission() {
-            if (appState.miningActive) return;
-            const confirmStart = confirm('Start virtual mining simulation using connected wallet validation? Yields will credit in real-time simulation.');
-            if (confirmStart) {
-                startMiningSimulation();
-            }
-        }
-
-        function startMiningSimulation() {
-            appState.miningActive = true;
-            appState.miningTimer = 30;
-            document.getElementById('mining-active-banner').classList.remove('hidden');
+            const banner = document.getElementById('mining-active-banner');
+            banner.classList.remove('hidden');
+            banner.scrollIntoView({ behavior: 'smooth' });
 
             let progress = 0;
+            let secondsLeft = 30;
             const progressBar = document.getElementById('mining-progress-bar');
-            const percentText = document.getElementById('mining-percentage');
+            const percentageText = document.getElementById('mining-percentage');
             const timerText = document.getElementById('mining-timer');
 
-            if (appState.miningInterval) clearInterval(appState.miningInterval);
+            if (miningInterval) clearInterval(miningInterval);
 
-            appState.miningInterval = setInterval(() => {
+            miningInterval = setInterval(() => {
                 progress += 3.33;
-                appState.miningTimer -= 1;
+                secondsLeft = Math.max(0, secondsLeft - 1);
 
                 if (progress >= 100) {
                     progress = 100;
-                    appState.miningActive = false;
-                    clearInterval(appState.miningInterval);
-                    timerText.textContent = 'Mining session completed! +18.50 USDT credited.';
-                    addActivityFeedItem('Mining Completed', '+18.50 USDT added to balance', 'zap');
-                } else {
-                    timerText.textContent = `Time remaining: 00:${appState.miningTimer < 10 ? '0' : ''}${appState.miningTimer}`;
+                    clearInterval(miningInterval);
+                    addTickerLog('MINING_REWARD', '+0.012 ETH added to validator balance.');
+                    // Add reward
+                    cryptoAssets[0].balance += 0.012;
+                    renderCryptoCards();
+                    updatePortfolioTotals();
+                    setTimeout(() => banner.classList.add('hidden'), 3000);
                 }
 
                 progressBar.style.width = progress + '%';
-                percentText.textContent = Math.round(progress) + '%';
+                percentageText.textContent = Math.round(progress) + '%';
+                timerText.textContent = `Time remaining: 00:${String(secondsLeft).padStart(2, '0')}`;
             }, 1000);
+
+            addTickerLog('MINING_START', 'Node validation simulation initialized successfully.');
         }
 
-        function addActivityFeedItem(title, desc, iconName) {
-            const feed = document.getElementById('activity-feed');
-            if (!feed) return;
-            const item = document.createElement('div');
-            item.className = 'flex items-start gap-3 text-xs border-b border-slate-800 pb-3';
-            item.innerHTML = `
-                <div class="w-7 h-7 rounded-lg bg-neon-blue/10 text-neon-blue flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
-                </div>
-                <div>
-                    <div class="font-semibold text-white">${title}</div>
-                    <div class="text-slate-400">${desc}</div>
-                    <div class="text-[10px] text-slate-500 mt-1 font-mono">Just now</div>
-                </div>
+        function triggerCustomAlert() {
+            const symbols = ['ETH', 'BTC', 'SOL', 'USDT'];
+            const sym = symbols[Math.floor(Math.random() * symbols.length)];
+            const actions = ['Surge Detected', 'Volatility Alert', 'Liquidity Inflow', 'Gas Fee Optimized'];
+            const act = actions[Math.floor(Math.random() * actions.length)];
+            addTickerLog(act.toUpperCase().replace(/\s+/g, '_'), `${sym}: ${act} onchain.`);
+        }
+
+        function addTickerLog(tag, message) {
+            const feed = document.getElementById('ticker-feed');
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const div = document.createElement('div');
+            div.className = 'p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between animate-fadeIn';
+            div.innerHTML = `
+                <span class="text-slate-400">[${timeStr}] ${tag}</span>
+                <span class="text-neon-blue">${message}</span>
             `;
-            feed.prepend(item);
-            lucide.createIcons();
+            feed.prepend(div);
+            if (feed.children.length > 8) {
+                feed.removeChild(feed.lastChild);
+            }
         }
     </script>
 </body>
