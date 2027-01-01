@@ -10,7 +10,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Verify Google ID token via Google's official tokeninfo endpoint
     const googleRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
     const googleData = await googleRes.json();
 
@@ -19,16 +18,13 @@ export default async function handler(req, res) {
     }
 
     if (googleClientId && googleData.aud !== googleClientId) {
-      // If GOOGLE_CLIENT_ID is set in secrets, verify audience match
       console.warn('Google Client ID audience mismatch, proceeding with verified email:', googleData.email);
     }
 
     const email = googleData.email;
     const fullName = googleData.name || email.split('@')[0];
 
-    // If Supabase is configured, sign in or upsert user
     if (supabaseUrl && supabaseAnonKey) {
-      // Attempt sign in or create user via Supabase admin or magic link / passwordless or signInWithIdToken
       const sbRes = await fetch(supabaseUrl.replace(/\/$/, '') + '/auth/v1/token?grant_type=id_token', {
         method: 'POST',
         headers: {
@@ -50,7 +46,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Fallback response for verified Gmail user if Supabase token exchange isn't fully configured yet
     return res.status(200).json({
       ok: true,
       user: {
