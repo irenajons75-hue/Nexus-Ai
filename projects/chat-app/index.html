@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090d16;color:#e2e8f0;height:100vh;display:flex;flex-direction:column}
+header{padding:12px 16px;background:#111827;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:16px;font-weight:800;color:#22d3ee}
+.chs{display:flex;gap:6px}
+.ch{border:0;background:#1f2937;color:#94a3b8;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.ch.active{background:#0891b2;color:#fff;font-weight:700}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:80%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.4}
+.me{align-self:flex-end;background:linear-gradient(135deg,#0891b2,#6366f1);color:#fff;border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:#1f2937;border-bottom-left-radius:4px}
+.meta{font-size:10px;opacity:.7;margin-top:4px}
+form{display:flex;gap:8px;padding:12px;background:#111827;border-top:1px solid #1f2937}
+input{flex:1;border:1px solid #374151;background:#090d16;color:#fff;border-radius:999px;padding:10px 14px;font-size:13.5px;outline:0}
+button.send{border:0;background:#22d3ee;color:#082f49;font-weight:800;padding:10px 18px;border-radius:999px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>💬 Pulse Chat</h1><div class="chs" id="chs"></div></header>
+<div class="msgs" id="msgs"></div>
+<form id="form"><input id="inp" placeholder="Type a message..." autocomplete="off"><button class="send">Send</button></form>
+<script>
+const channels={
+  general:[{me:false,text:'Welcome to #general! Share updates with the team.'},{me:false,text:'Try sending a message below 👇'}],
+  design:[{me:false,text:'New landing page hero mockup is ready for feedback.'}],
+  dev:[{me:false,text:'Deployment pipeline passed all checks.'}]
+};
+let cur='general';
+function renderChannels(){
+  const el=document.getElementById('chs');el.textContent='';
+  Object.keys(channels).forEach(k=>{const b=document.createElement('button');b.className='ch'+(k===cur?' active':'');b.textContent='#'+k;b.onclick=()=>{cur=k;renderChannels();renderMsgs()};el.appendChild(b)});
+}
+function renderMsgs(){
+  const el=document.getElementById('msgs');el.textContent='';
+  channels[cur].forEach(m=>{
+    const d=document.createElement('div');d.className='bubble '+(m.me?'me':'them');
+    const t=document.createElement('div');t.textContent=m.text;
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=m.me?'You • just now':'Team • #' + cur;
+    d.append(t,meta);el.appendChild(d);
+  });
+  el.scrollTop=el.scrollHeight;
+}
+document.getElementById('form').onsubmit=e=>{
+  e.preventDefault();const inp=document.getElementById('inp');const txt=inp.value.trim();if(!txt)return;
+  channels[cur].push({me:true,text:txt});inp.value='';renderMsgs();
+  setTimeout(()=>{channels[cur].push({me:false,text:'Got it! "'+txt.slice(0,32)+'" looks great in #'+cur+'.'});renderMsgs()},550);
+};
+renderChannels();renderMsgs();
+</script>
+</body>
+</html>
