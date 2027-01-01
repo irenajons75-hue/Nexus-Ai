@@ -1,3 +1,18 @@
-# Easy Volt Pay
+# Easy Volt Pay Pro
 
-Built with **Nexus AI** Builder Mode and deployed to GitHub (`Nexus-Ai`) & Vercel.
+Full-stack VTU & Utility Payments app built with **Nexus AI Builder**.
+
+## Features & Endpoints
+- `index.html` — Frontend UI supporting Airtime, Data, Cable TV, and Electricity payments.
+- `api/balance.js` — `GET /api/balance` (Wallet balance check)
+- `api/airtime.js` — `POST /api/airtime` (Airtime topup)
+- `api/data.js` — `POST /api/data` (Data bundle purchase)
+- `api/cable.js` — `POST /api/cable` (DSTV, GOtv, Startimes)
+- `api/electricity.js` — `POST /api/electricity` (Disco token generation)
+- `api/webhook.js` — `POST /api/webhook` (HMAC-secured transaction webhooks)
+- `vercel.json` — Vercel routing configuration
+
+## Environment Variables (Vercel)
+- `VTU_API_KEY` — Your VTU provider API key
+- `VTU_BASE_URL` — Your VTU provider HTTPS base URL
+- `WEBHOOK_SECRET` — Secret for verifying provider webhooks
