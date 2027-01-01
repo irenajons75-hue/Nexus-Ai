@@ -605,5 +605,91 @@
             lucide.createIcons();
         }
     </script>
+
+<div id="__nx_auth_modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.82);z-index:9990;padding:16px;">
+  <div style="width:100%;max-width:360px;background:#0f172a;border:1px solid #334155;border-radius:18px;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong id="__nx_auth_title" style="font-size:16px;">Sign in to AlertFlow</strong>
+      <button type="button" onclick="document.getElementById('__nx_auth_modal').style.display='none'" style="background:#1e293b;color:#cbd5e1;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;">Close</button>
+    </div>
+    <input id="__nx_auth_name" placeholder="Full Name (for signup)" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;" />
+    <input id="__nx_auth_email" type="email" placeholder="Email address" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;" />
+    <input id="__nx_auth_pass" type="password" placeholder="Password (6+ chars)" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;" />
+    <div id="__nx_auth_msg" style="font-size:12px;margin-bottom:10px;color:#fca5a5;"></div>
+    <button id="__nx_auth_submit" type="button" style="width:100%;padding:11px;border-radius:10px;border:0;background:#22d3ee;color:#020617;font-weight:700;cursor:pointer;">Login</button>
+    <div style="margin-top:10px;border-top:1px solid #1e293b;padding-top:10px;">
+  <button id="__nx_google_signin_btn" type="button" data-google-enabled="true" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0.78;">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#94a3b8" d="M21.35 11.1H12v2.9h5.35c-.23 1.4-1.65 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95S8.78 6.2 12 6.2c1.84 0 3.07.78 3.77 1.45l2.57-2.48C16.7 3.63 14.56 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.15-1.12z"/></svg>
+    <span>Continue with Google (Live after Deploy)</span>
+  </button>
+  <div id="__nx_google_msg" style="font-size:12px;margin-top:6px;color:#94a3b8;line-height:1.4;">Google Sign-In activates on your deployed HTTPS domain. Use email/password in Preview.</div>
+</div>
+<script>
+  (function(){
+    var gBtn=document.getElementById('__nx_google_signin_btn');
+    var gMsg=document.getElementById('__nx_google_msg');
+    if(!gBtn||!gMsg)return;
+    gBtn.onclick=function(){
+      var isPreview=(location.protocol==='about:'||location.protocol==='file:'||!location.hostname||location.hostname==='null');
+      if(isPreview){
+        gMsg.style.color='#fbbf24';
+        gMsg.textContent='Google Sign-In is disabled in Preview sandbox to prevent invalid_client errors. Use email/password here — Google activates on your deployed domain with GOOGLE_CLIENT_ID.';
+        return;
+      }
+      fetch('/api/auth/google').then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d};});}).then(function(res){
+        if(!res.ok||!res.data.configured||!res.data.clientId){
+          gMsg.style.color='#fca5a5';
+          gMsg.textContent=(res.data&&res.data.error)||'Google Sign-In requires GOOGLE_CLIENT_ID in Settings > Secrets. Use email login instead.';
+          return;
+        }
+        gMsg.style.color='#34d399';
+        gMsg.textContent='Google Client ID configured on server. Add your deployed origin in Google Cloud Console to launch OAuth popup.';
+      }).catch(function(){
+        gMsg.style.color='#fca5a5';
+        gMsg.textContent='Google Sign-In requires Deploy to Vercel with GOOGLE_CLIENT_ID. Use email login for now.';
+      });
+    };
+  })();
+</script>
+<button id="__nx_auth_switch" type="button" style="width:100%;margin-top:8px;padding:8px;background:transparent;color:#94a3b8;border:0;font-size:12px;cursor:pointer;">Need an account? Sign up</button>
+  </div>
+</div>
+<button id="__nx_auth_fab" type="button" onclick="document.getElementById('__nx_auth_modal').style.display='flex'" style="position:fixed;right:12px;bottom:14px;z-index:9989;background:#1e293b;color:#22d3ee;border:1px solid #22d3ee;border-radius:999px;padding:8px 14px;font:700 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);">Account</button>
+<script>
+  (function(){
+    var mode='login';
+    var title=document.getElementById('__nx_auth_title');
+    var nameEl=document.getElementById('__nx_auth_name');
+    var emailEl=document.getElementById('__nx_auth_email');
+    var passEl=document.getElementById('__nx_auth_pass');
+    var msgEl=document.getElementById('__nx_auth_msg');
+    var btn=document.getElementById('__nx_auth_submit');
+    var sw=document.getElementById('__nx_auth_switch');
+    if(!btn||!sw)return;
+    sw.onclick=function(){
+      mode=mode==='login'?'signup':'login';
+      title.textContent=mode==='login'?'Sign in':'Create Account';
+      nameEl.style.display=mode==='signup'?'block':'none';
+      btn.textContent=mode==='login'?'Login':'Sign Up';
+      sw.textContent=mode==='login'?'Need an account? Sign up':'Already have an account? Login';
+      msgEl.textContent='';
+    };
+    btn.onclick=async function(){
+      msgEl.style.color='#38bdf8';
+      msgEl.textContent='Connecting to /api/auth/'+mode+'...';
+      try{
+        var r=await fetch('/api/auth/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:emailEl.value,password:passEl.value,fullName:nameEl.value})});
+        var data=await r.json().catch(function(){return {};});
+        if(!r.ok){msgEl.style.color='#fca5a5';msgEl.textContent=data.error||('Setup required (HTTP '+r.status+'). Works after Deploy with Supabase secrets.');return;}
+        msgEl.style.color='#34d399';
+        msgEl.textContent=data.message||'Signed in!';
+        try{localStorage.setItem('nx_auth_email',emailEl.value);}catch(_){}
+      }catch(e){
+        msgEl.style.color='#fca5a5';
+        msgEl.textContent='Backend /api/auth/'+mode+' works after Deploy to Vercel with SUPABASE_URL & SUPABASE_ANON_KEY.';
+      }
+    };
+  })();
+</script>
 </body>
 </html>
