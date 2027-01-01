@@ -1,12 +1,17 @@
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  email text UNIQUE NOT NULL,
-  full_name text DEFAULT '',
-  role text DEFAULT 'user',
-  created_at timestamptz DEFAULT now()
+-- Profiles table linked to Supabase auth.users
+create table if not exists public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text,
+  full_name text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Users read own profile" ON public.profiles
-  FOR SELECT USING (auth.uid() = id);
-CREATE POLICY "Users update own profile" ON public.profiles
-  FOR UPDATE USING (auth.uid() = id);
+
+alter table public.profiles enable row level security;
+
+create policy "Public profiles are viewable by everyone."
+  on public.profiles for select
+  using ( true );
+
+create policy "Users can update own profile."
+  on public.profiles for update
+  using ( auth.uid() = id );
