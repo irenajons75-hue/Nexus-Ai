@@ -5,14 +5,11 @@ export default async function handler(req, res) {
   const apiKey = process.env.VTU_API_KEY;
   const baseUrl = process.env.VTU_BASE_URL;
   if (!apiKey || !baseUrl) {
-    return res.status(503).json({
-      error: 'Missing VTU_API_KEY or VTU_BASE_URL in Vercel Environment Variables.'
-    });
+    return res.status(503).json({ error: 'Missing VTU environment variables.' });
   }
-  const { provider, smartcard, packageCode } = req.body || {};
-  const validProviders = ['DSTV', 'GOTV', 'Startimes'];
-  if (!validProviders.includes(provider) || typeof smartcard !== 'string' || smartcard.trim().length < 8 || !packageCode) {
-    return res.status(400).json({ error: 'Invalid cable provider, smartcard number, or package.' });
+  const { provider, smartcard, package: pkg } = req.body || {};
+  if (!provider || !smartcard || !pkg) {
+    return res.status(400).json({ error: 'Missing cable provider, smartcard, or package.' });
   }
   try {
     const cleanBase = baseUrl.replace(/\/+$/, '');
@@ -23,20 +20,14 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({ provider, smartcard: smartcard.trim(), packageCode })
+      body: JSON.stringify({ provider, smartcard: smartcard.trim(), package: pkg })
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: data.message || data.error || 'VTU provider declined cable subscription request.'
-      });
+      return res.status(upstream.status).json({ error: data.message || 'Cable subscription failed.' });
     }
-    return res.status(200).json({
-      status: data.status || 'submitted',
-      message: data.message || 'Cable subscription sent to provider.',
-      reference: data.reference || data.id || null
-    });
+    return res.status(200).json({ status: 'success', message: 'Cable subscription activated.' });
   } catch (err) {
-    return res.status(502).json({ error: 'Could not reach VTU provider cable endpoint.' });
+    return res.status(502).json({ error: 'Could not reach cable endpoint.' });
   }
 }
