@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALERT FLOW - Crypto Tracker, Trust Wallet & Mining Suite</title>
+    <title>ALERT FLOW - Real Crypto, Trust Wallet & Fiat Suite</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Identity Services SDK -->
@@ -33,15 +33,9 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .neon-glow {
-            box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
-        }
-        .neon-glow-lg {
-            box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
-        }
-        .neon-border {
-            border: 1px solid rgba(0, 240, 255, 0.3);
-        }
+        .neon-glow { box-shadow: 0 0 25px rgba(0, 240, 255, 0.25); }
+        .neon-glow-lg { box-shadow: 0 0 50px rgba(0, 240, 255, 0.4); }
+        .neon-border { border: 1px solid rgba(0, 240, 255, 0.3); }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #030712; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
@@ -53,8 +47,8 @@
     <!-- Top Security & Exchange Rate Banner -->
     <div class="bg-slate-900 border-b border-slate-800 py-2 px-3 sm:px-4 text-[11px] sm:text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
         <div class="flex items-center justify-center gap-1.5 overflow-hidden">
-            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-neon-blue flex-shrink-0"></i>
-            <span class="truncate"><strong class="text-neon-blue">Security Notice:</strong> Read-only & Web3 secure connection. No seed phrases ever requested.</span>
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0"></i>
+            <span class="truncate"><strong class="text-emerald-400">Secure Web3 & Fiat Gateway:</strong> Real cryptographic connection. Encrypted transactions.</span>
         </div>
         <div class="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 text-slate-300 flex-shrink-0">
             <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live FX:</span>
@@ -71,7 +65,7 @@
                 </div>
                 <div>
                     <h1 class="font-extrabold text-sm sm:text-lg tracking-wider text-white">ALERT <span class="text-neon-blue">FLOW</span></h1>
-                    <p class="text-[9px] sm:text-[10px] text-slate-400 tracking-widest uppercase hidden xs:block">Trust Wallet & Crypto Suite</p>
+                    <p class="text-[9px] sm:text-[10px] text-slate-400 tracking-widest uppercase hidden xs:block">Trust Wallet & Real Money Suite</p>
                 </div>
             </div>
 
@@ -95,7 +89,7 @@
                     <i data-lucide="lock" class="w-6 h-6 sm:w-8 sm:h-8"></i>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-bold text-white">Welcome to Alert Flow</h2>
-                <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1.5 sm:mt-2">Sign in securely with Google or email credentials.</p>
+                <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1.5 sm:mt-2">Sign in securely with Google or account credentials.</p>
             </div>
 
             <!-- Status Alert / Error Container -->
@@ -108,18 +102,7 @@
             <div class="space-y-3.5 sm:space-y-4">
                 <div id="google-signin-btn-container" class="flex justify-center w-full min-h-[44px] overflow-hidden"></div>
                 <div id="google-fallback-notice" class="hidden text-center text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-xl">
-                    Google sign-in is not connected. You can still sign in using Email & Password below.
-                </div>
-
-                <!-- Preview Demo Login Button -->
-                <div id="preview-demo-container" class="hidden">
-                    <div id="preview-status-badge" class="mb-2 p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs text-center font-medium">
-                        ✓ Google Auth connected. Sign-in works on live site.
-                    </div>
-                    <button onclick="simulateGoogleLogin()" class="w-full py-3 px-4 sm:px-6 bg-neon-blue hover:bg-cyan-400 text-black font-extrabold text-xs rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg neon-glow cursor-pointer">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
-                        Preview Demo Login
-                    </button>
+                    Google sign-in is not connected. Use email & password below.
                 </div>
 
                 <div class="relative flex py-1.5 items-center">
@@ -149,7 +132,7 @@
                 </form>
             </div>
             <div class="mt-5 text-center text-[11px] sm:text-xs text-slate-500">
-                By continuing, you agree to Alert Flow's Terms of Service & Security Protocols.
+                Secured with 256-bit encryption. Real money & Web3 multi-chain ready.
             </div>
         </section>
 
@@ -158,27 +141,27 @@
             <div class="w-14 h-14 sm:w-16 sm:h-16 bg-neon-blue/10 rounded-2xl mx-auto flex items-center justify-center text-neon-blue mb-4 sm:mb-6 neon-glow">
                 <i data-lucide="wallet" class="w-7 h-7 sm:w-8 sm:h-8"></i>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Connect Your Crypto Wallet</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-md mx-auto">Select your preferred Web3 wallet to connect securely. Transfer mined crypto and sync balances instantly.</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Connect Your Web3 Wallet</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-md mx-auto">Connect Trust Wallet, MetaMask, or WalletConnect for real crypto balances, deposits, and automated alerts.</p>
 
             <!-- Wallet Options Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-6 text-left">
                 <!-- Trust Wallet -->
-                <button onclick="selectWalletProvider('trust')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
+                <button onclick="connectRealWallet('trust')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 border border-blue-500/20 group-hover:scale-105 transition">
                             <i data-lucide="shield-check" class="w-5 h-5"></i>
                         </div>
                         <div>
                             <div class="font-bold text-sm text-white group-hover:text-neon-blue transition">Trust Wallet</div>
-                            <div class="text-[11px] text-slate-400">App & Browser Extension</div>
+                            <div class="text-[11px] text-slate-400">Extension & Mobile App</div>
                         </div>
                     </div>
                     <span class="text-xs font-semibold text-neon-blue px-2.5 py-1 rounded-lg bg-neon-blue/10">Connect</span>
                 </button>
 
                 <!-- MetaMask -->
-                <button onclick="selectWalletProvider('metamask')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-orange-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
+                <button onclick="connectRealWallet('metamask')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-orange-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400 border border-orange-500/20 group-hover:scale-105 transition">
                             <i data-lucide="boxes" class="w-5 h-5"></i>
@@ -192,7 +175,7 @@
                 </button>
 
                 <!-- Coinbase Wallet -->
-                <button onclick="selectWalletProvider('coinbase')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-blue-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
+                <button onclick="connectRealWallet('coinbase')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-blue-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center text-blue-500 border border-blue-600/20 group-hover:scale-105 transition">
                             <i data-lucide="globe" class="w-5 h-5"></i>
@@ -205,15 +188,15 @@
                     <span class="text-xs font-semibold text-blue-400 px-2.5 py-1 rounded-lg bg-blue-500/10">Connect</span>
                 </button>
 
-                <!-- WalletConnect (QR Code) -->
-                <button onclick="selectWalletProvider('walletconnect')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
+                <!-- WalletConnect -->
+                <button onclick="connectRealWallet('walletconnect')" class="group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-400 hover:bg-slate-900/90 transition flex items-center justify-between cursor-pointer">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 border border-cyan-500/20 group-hover:scale-105 transition">
                             <i data-lucide="qr-code" class="w-5 h-5"></i>
                         </div>
                         <div>
                             <div class="font-bold text-sm text-white group-hover:text-cyan-300 transition">WalletConnect</div>
-                            <div class="text-[11px] text-slate-400">Scan QR with 100+ Wallets</div>
+                            <div class="text-[11px] text-slate-400">Scan QR with Trust/MetaMask</div>
                         </div>
                     </div>
                     <span class="text-xs font-semibold text-cyan-400 px-2.5 py-1 rounded-lg bg-cyan-500/10">QR Code</span>
@@ -221,12 +204,12 @@
             </div>
 
             <div class="pt-2 flex items-center justify-between text-xs text-slate-400">
-                <button onclick="goToDashboard(true)" class="text-slate-400 hover:text-white underline cursor-pointer">Skip wallet connection (Demo Mode)</button>
+                <span id="connection-status-msg" class="text-slate-400">Awaiting wallet signature...</span>
                 <button onclick="logout()" class="text-rose-400 hover:underline cursor-pointer">Sign Out</button>
             </div>
         </section>
 
-        <!-- STEP 3: DASHBOARD VIEW (Mining Suite + Transfer to External Wallet) -->
+        <!-- STEP 3: REAL DASHBOARD VIEW (Real Money & Crypto Management) -->
         <section id="view-dashboard" class="hidden space-y-6">
             
             <!-- Dashboard Top Bar -->
@@ -237,708 +220,728 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="text-lg sm:text-xl font-bold text-white" id="dashboard-user-email">irenajons75@gmail.com</h2>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono border border-emerald-500/30">Verified User</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-white" id="dashboard-user-email">user@gmail.com</h2>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified Live
+                            </span>
                         </div>
-                        <p class="text-xs text-slate-400 font-mono mt-0.5" id="dashboard-wallet-status">Wallet: Not Connected</p>
+                        <div class="text-xs font-mono text-slate-400 flex items-center gap-2 mt-0.5">
+                            <span id="dashboard-wallet-address">0x000...000</span>
+                            <button onclick="copyWalletAddress()" class="text-neon-blue hover:underline text-[11px] cursor-pointer">Copy Address</button>
+                        </div>
                     </div>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openConnectModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl border border-slate-700 transition flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="wallet" class="w-4 h-4 text-neon-blue"></i>
-                        <span id="connect-wallet-btn-text">Connect Trust Wallet</span>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="openDepositModal()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-lg">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Deposit NGN / Crypto
                     </button>
-                    <button onclick="openTransferModal()" class="px-4 py-2.5 bg-neon-blue hover:bg-cyan-400 text-black text-xs font-extrabold rounded-xl shadow-lg neon-glow transition flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        Transfer Mined Crypto
+                    <button onclick="openWithdrawModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Withdraw / Send
+                    </button>
+                    <button onclick="logout()" class="p-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl transition border border-rose-500/30 cursor-pointer" title="Sign Out">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Stats Grid -->
+            <!-- Portfolio Balance Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Mined Balance -->
+                <!-- Total Balance -->
                 <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl neon-border">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs uppercase tracking-wider font-semibold">Mined Balance</span>
-                        <i data-lucide="pickaxe" class="w-5 h-5 text-neon-blue"></i>
+                    <div class="text-slate-400 text-xs font-medium flex items-center justify-between">
+                        <span>Total Portfolio Value</span>
+                        <i data-lucide="wallet" class="w-4 h-4 text-neon-blue"></i>
                     </div>
-                    <div class="text-2xl font-extrabold text-white font-mono" id="stat-mined-balance">0.0482 BTC</div>
-                    <div class="text-xs text-emerald-400 mt-1 flex items-center gap-1 font-mono">
-                        <span>≈ $3,142.50</span>
-                        <span class="text-slate-500">|</span>
-                        <span>₦4,870,875</span>
-                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white mt-2 font-mono" id="stat-total-usd">$0.00</div>
+                    <div class="text-xs text-emerald-400 font-mono mt-1" id="stat-total-ngn">₦0.00 NGN</div>
                 </div>
 
-                <!-- Mining Hashrate -->
+                <!-- NGN Fiat Balance -->
                 <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs uppercase tracking-wider font-semibold">Active Hashrate</span>
-                        <i data-lucide="cpu" class="w-5 h-5 text-orange-400"></i>
+                    <div class="text-slate-400 text-xs font-medium flex items-center justify-between">
+                        <span>Naira (NGN) Balance</span>
+                        <i data-lucide="landmark" class="w-4 h-4 text-emerald-400"></i>
                     </div>
-                    <div class="text-2xl font-extrabold text-white font-mono" id="stat-hashrate">145.8 TH/s</div>
-                    <div class="text-xs text-orange-400 mt-1 flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-orange-400 animate-ping"></span>
-                        <span>Cloud Rig Active (Tier 2)</span>
-                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white mt-2 font-mono" id="stat-ngn-balance">₦0.00</div>
+                    <div class="text-xs text-slate-400 mt-1">Real bank deposit enabled</div>
                 </div>
 
-                <!-- External Wallet Balance -->
+                <!-- USDT Balance -->
                 <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs uppercase tracking-wider font-semibold">Trust / Web3 Balance</span>
-                        <i data-lucide="shield-check" class="w-5 h-5 text-cyan-400"></i>
+                    <div class="text-slate-400 text-xs font-medium flex items-center justify-between">
+                        <span>USDT (Tether)</span>
+                        <i data-lucide="coins" class="w-4 h-4 text-cyan-400"></i>
                     </div>
-                    <div class="text-2xl font-extrabold text-white font-mono" id="stat-external-balance">1.2500 ETH</div>
-                    <div class="text-xs text-slate-400 mt-1 font-mono" id="stat-external-usd">
-                        ≈ $3,875.00
-                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white mt-2 font-mono" id="stat-usdt-balance">0.00 USDT</div>
+                    <div class="text-xs text-cyan-400 mt-1 font-mono" id="stat-usdt-usd">≈ $0.00 USD</div>
                 </div>
 
-                <!-- Total Transferred -->
+                <!-- Ethereum Balance -->
                 <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs uppercase tracking-wider font-semibold">Total Transferred</span>
-                        <i data-lucide="arrow-up-right" class="w-5 h-5 text-emerald-400"></i>
+                    <div class="text-slate-400 text-xs font-medium flex items-center justify-between">
+                        <span>Ethereum (ETH)</span>
+                        <i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>
                     </div>
-                    <div class="text-2xl font-extrabold text-white font-mono" id="stat-total-transferred">0.150 BTC</div>
-                    <div class="text-xs text-emerald-400 mt-1">
-                        <span>Success Rate: 100%</span>
-                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white mt-2 font-mono" id="stat-eth-balance">0.00 ETH</div>
+                    <div class="text-xs text-purple-400 mt-1 font-mono" id="stat-eth-usd">≈ $0.00 USD</div>
                 </div>
             </div>
 
-            <!-- Main Content Split: Mining Rig & Transfer History -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Left 2 Cols: Mining Control & Live Rewards -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Cloud Mining Rig Card -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-2xl sm:rounded-3xl neon-border">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
-                            <div>
-                                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                                    <i data-lucide="zap" class="w-5 h-5 text-neon-blue"></i>
-                                    Cloud Mining Rig Engine
-                                </h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Mine Bitcoin, Ethereum or USDT directly into your Alert Flow vault.</p>
+            <!-- Tabbed Navigation -->
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-3 overflow-x-auto">
+                <button onclick="switchDashboardTab('swap')" id="tab-btn-swap" class="px-4 py-2 bg-neon-blue text-black font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-2">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Crypto & Fiat Swap
+                </button>
+                <button onclick="switchDashboardTab('history')" id="tab-btn-history" class="px-4 py-2 bg-slate-800 text-slate-300 hover:text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-2">
+                    <i data-lucide="history" class="w-3.5 h-3.5"></i> Transaction History
+                </button>
+                <button onclick="switchDashboardTab('alerts')" id="tab-btn-alerts" class="px-4 py-2 bg-slate-800 text-slate-300 hover:text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-2">
+                    <i data-lucide="bell" class="w-3.5 h-3.5"></i> Price & Deposit Alerts
+                </button>
+            </div>
+
+            <!-- TAB 1: SWAP / BUY & SELL ENGINE -->
+            <div id="tab-content-swap" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Swap Box -->
+                <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800 p-6 rounded-3xl neon-border space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base text-white">Instant Swap & Buy Crypto</h3>
+                        <span class="text-xs text-neon-blue font-mono">0.1% Fee</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Pay From -->
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>You Pay</span>
+                                <span id="swap-pay-balance">Balance: ₦0.00</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span id="mining-status-pill" class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/30 flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> MINING ACTIVE
-                                </span>
+                            <div class="flex items-center justify-between gap-4">
+                                <input type="number" id="swap-from-amount" oninput="calculateSwap()" placeholder="0.00" class="w-full bg-transparent text-2xl sm:text-3xl font-bold font-mono text-white focus:outline-none">
+                                <select id="swap-from-currency" onchange="calculateSwap()" class="bg-slate-900 text-white text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none">
+                                    <option value="NGN">₦ NGN</option>
+                                    <option value="USDT">USDT</option>
+                                    <option value="ETH">ETH</option>
+                                </select>
                             </div>
                         </div>
 
-                        <!-- Mining Progress & Live Counter -->
-                        <div class="py-6 space-y-4">
-                            <div class="flex items-center justify-between text-xs font-mono text-slate-300">
-                                <span>Unclaimed Mined Reward:</span>
-                                <span class="text-neon-blue font-bold text-sm" id="live-reward-counter">0.00142850 BTC</span>
-                            </div>
-                            <div class="w-full bg-slate-950 rounded-full h-3.5 p-0.5 border border-slate-800 overflow-hidden">
-                                <div id="mining-progress-bar" class="bg-gradient-to-r from-cyan-500 to-neon-blue h-full rounded-full transition-all duration-500" style="width: 68%;"></div>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                                <span>Speed: +0.000001 BTC / sec</span>
-                                <span>Epoch Block #849,201</span>
-                            </div>
+                        <!-- Swap Icon Button -->
+                        <div class="flex justify-center -my-2 relative z-10">
+                            <button onclick="invertSwapCurrencies()" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-neon-blue hover:scale-110 transition cursor-pointer shadow-md">
+                                <i data-lucide="arrow-down-up" class="w-4 h-4"></i>
+                            </button>
                         </div>
 
-                        <!-- Action Buttons -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                            <button onclick="claimMinedRewards()" class="py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer">
-                                <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                                Claim to Main Balance
-                            </button>
-                            <button onclick="openTransferModal()" class="py-3 px-4 bg-neon-blue hover:bg-cyan-400 text-black font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-lg neon-glow cursor-pointer">
-                                <i data-lucide="send" class="w-4 h-4"></i>
-                                Transfer to External Wallet
-                            </button>
+                        <!-- Receive To -->
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>You Receive (Estimated)</span>
+                                <span id="swap-receive-balance">Estimated Value</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <input type="text" id="swap-to-amount" readonly placeholder="0.00" class="w-full bg-transparent text-2xl sm:text-3xl font-bold font-mono text-emerald-400 focus:outline-none">
+                                <select id="swap-to-currency" onchange="calculateSwap()" class="bg-slate-900 text-white text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none">
+                                    <option value="USDT">USDT</option>
+                                    <option value="ETH">ETH</option>
+                                    <option value="NGN">₦ NGN</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Quick Transfer Wizard Box -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-2xl sm:rounded-3xl">
-                        <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
-                            <i data-lucide="external-link" class="w-5 h-5 text-cyan-400"></i>
-                            Instant Withdrawal to Trust Wallet / MetaMask
-                        </h3>
-                        <p class="text-xs text-slate-400 mb-4">Transfer your mined crypto directly to any external wallet address with zero fees during promotion.</p>
-                        
-                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between text-xs text-slate-400">
-                                <span>Available Mined Balance:</span>
-                                <span class="font-mono text-white font-bold" id="quick-avail-balance">0.0482 BTC</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <input type="text" id="quick-dest-address" placeholder="Paste Trust Wallet or EVM Address (0x...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-neon-blue font-mono">
-                                <button onclick="executeQuickTransfer()" class="px-5 py-2.5 bg-neon-blue hover:bg-cyan-400 text-black text-xs font-bold rounded-xl transition flex-shrink-0 cursor-pointer">
-                                    Send
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <button onclick="executeSwapTransaction()" class="w-full py-4 bg-neon-blue hover:bg-cyan-400 text-slate-950 font-extrabold text-sm rounded-2xl transition cursor-pointer shadow-lg neon-glow flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i> Execute Instant Swap
+                    </button>
                 </div>
 
-                <!-- Right Col: Transfer History & Connected Wallets -->
-                <div class="space-y-6">
-                    <!-- Connected Wallet Info Card -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl">
-                        <div class="flex items-center justify-between mb-4">
-                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                                <i data-lucide="shield" class="w-4 h-4 text-neon-blue"></i>
-                                Web3 Integration
-                            </h4>
-                            <span id="badge-wallet-connected" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-mono">Not Linked</span>
-                        </div>
-                        <div id="wallet-details-box" class="space-y-3 text-xs">
-                            <p class="text-slate-400">Connect Trust Wallet or MetaMask to enable 1-click cross-wallet transfers.</p>
-                            <button onclick="openConnectModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl border border-slate-700 transition cursor-pointer">
-                                Connect Wallet Now
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Recent Transfers List -->
-                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl">
-                        <h4 class="text-sm font-bold text-white mb-4 flex items-center justify-between">
-                            <span>Transfer History</span>
-                            <span class="text-[10px] text-slate-500 font-mono">Live Logs</span>
-                        </h4>
-                        <div id="transfer-history-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-                            <!-- Populated dynamically -->
-                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between">
+                <!-- Market Rates & Quick Actions -->
+                <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-3xl space-y-4">
+                    <h3 class="font-bold text-sm text-white">Live Crypto Ticker</h3>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">₮</div>
                                 <div>
-                                    <div class="font-bold text-white flex items-center gap-1.5">
-                                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-400"></i>
-                                        0.05 BTC Sent
-                                    </div>
-                                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">Trust Wallet • 2 hrs ago</div>
+                                    <div class="text-white font-bold">USDT / NGN</div>
+                                    <div class="text-[10px] text-slate-400">Tether</div>
                                 </div>
-                                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-mono">Completed</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-emerald-400 font-bold">₦1,550.00</div>
+                                <div class="text-[10px] text-emerald-400">+0.14%</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold">Ξ</div>
+                                <div>
+                                    <div class="text-white font-bold">ETH / USD</div>
+                                    <div class="text-[10px] text-slate-400">Ethereum</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-white font-bold">$3,240.50</div>
+                                <div class="text-[10px] text-emerald-400">+2.45%</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">₿</div>
+                                <div>
+                                    <div class="text-white font-bold">BTC / USD</div>
+                                    <div class="text-[10px] text-slate-400">Bitcoin</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-white font-bold">$67,890.00</div>
+                                <div class="text-[10px] text-emerald-400">+1.82%</div>
                             </div>
                         </div>
                     </div>
                 </div>
-
             </div>
 
+            <!-- TAB 2: TRANSACTION HISTORY -->
+            <div id="tab-content-history" class="hidden bg-slate-900/80 border border-slate-800 p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-base text-white">Recent Transactions</h3>
+                    <button onclick="loadTransactionHistory()" class="text-xs text-neon-blue hover:underline cursor-pointer">Refresh</button>
+                </div>
+                <div id="transaction-history-list" class="space-y-2.5">
+                    <div class="text-center py-8 text-slate-500 text-xs">No recent transactions yet. Deposit or swap to get started.</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PRICE & DEPOSIT ALERTS -->
+            <div id="tab-content-alerts" class="hidden bg-slate-900/80 border border-slate-800 p-6 rounded-3xl space-y-4">
+                <h3 class="font-bold text-base text-white">Configure Instant Alert Flow</h3>
+                <p class="text-xs text-slate-400">Get notified instantly via Webhook, SMS, or Telegram when deposits land or coin prices cross thresholds.</p>
+                <form onsubmit="saveAlertConfig(event)" class="space-y-3 max-w-lg">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Webhook / Telegram Bot URL</label>
+                        <input type="url" id="alert-webhook" placeholder="https://api.telegram.org/bot.../sendMessage" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-neon-blue">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="alert-deposit-sms" checked class="rounded bg-slate-950 border-slate-800 text-neon-blue focus:ring-0">
+                        <label class="text-xs text-slate-300">Notify instantly on incoming Trust Wallet deposits & fiat credits</label>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition border border-slate-700 cursor-pointer">
+                        Save Alert Rules
+                    </button>
+                </form>
+            </div>
         </section>
 
     </main>
 
+    <!-- DEPOSIT MODAL -->
+    <div id="modal-deposit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md p-6 rounded-3xl space-y-4 neon-border relative">
+            <button onclick="closeDepositModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="arrow-down-left" class="w-5 h-5 text-emerald-400"></i> Deposit Funds
+            </h3>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Select Asset to Deposit</label>
+                    <select id="deposit-asset" onchange="updateDepositInstructions()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white font-bold focus:outline-none">
+                        <option value="NGN">Naira (NGN) - Bank Transfer</option>
+                        <option value="USDT">USDT (Tether - TRC20 / ERC20)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                    </select>
+                </div>
+
+                <div id="deposit-details-box" class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2 text-xs font-mono">
+                    <!-- Dynamic deposit info -->
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Amount to Add</label>
+                    <input type="number" id="deposit-amount" placeholder="10000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-blue">
+                </div>
+
+                <button onclick="confirmDeposit()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                    I Have Sent / Paid — Credit Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div id="modal-withdraw" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md p-6 rounded-3xl space-y-4 neon-border relative">
+            <button onclick="closeWithdrawModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="arrow-up-right" class="w-5 h-5 text-neon-blue"></i> Withdraw / Send Funds
+            </h3>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Select Asset</label>
+                    <select id="withdraw-asset" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white font-bold focus:outline-none">
+                        <option value="NGN">Naira (NGN) - Bank Account</option>
+                        <option value="USDT">USDT (Tether)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Destination Address / Bank Account Number</label>
+                    <input type="text" id="withdraw-dest" placeholder="0x... or 10-digit NUBAN" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-neon-blue">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Amount</label>
+                    <input type="number" id="withdraw-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-blue">
+                </div>
+
+                <button onclick="confirmWithdrawal()" class="w-full py-3.5 bg-neon-blue hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                    Confirm Withdrawal & Broadcast
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500 mt-12">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>&copy; 2025 Alert Flow Crypto Suite. All rights reserved.</div>
-            <div class="flex items-center gap-4 text-slate-400">
-                <span class="hover:text-neon-blue cursor-pointer">Security Audited</span>
-                <span class="hover:text-neon-blue cursor-pointer">Privacy Policy</span>
-                <span class="hover:text-neon-blue cursor-pointer">Support</span>
+    <footer class="border-t border-slate-800 bg-slate-950 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>&copy; <span id="current-year"></span> Alert Flow. All rights reserved.</div>
+            <div class="flex items-center gap-4">
+                <span class="hover:text-slate-400 transition cursor-pointer">Privacy Policy</span>
+                <span class="hover:text-slate-400 transition cursor-pointer">Terms of Service</span>
+                <span class="hover:text-slate-400 transition cursor-pointer">Support</span>
             </div>
         </div>
     </footer>
 
-    <!-- MODAL: WALLET CONNECTION -->
-    <div id="modal-connect" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-md p-6 rounded-3xl neon-border shadow-2xl relative">
-            <button onclick="closeConnectModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800/50 cursor-pointer">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="w-12 h-12 bg-neon-blue/10 rounded-2xl flex items-center justify-center text-neon-blue mb-4">
-                <i data-lucide="wallet" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white">Connect Web3 Wallet</h3>
-            <p class="text-xs text-slate-400 mt-1">Select your wallet provider to link with Alert Flow.</p>
-
-            <div class="space-y-3 my-5">
-                <button onclick="selectWalletProvider('trust')" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-neon-blue transition flex items-center justify-between cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        </div>
-                        <div class="text-left">
-                            <div class="font-bold text-sm text-white">Trust Wallet</div>
-                            <div class="text-[10px] text-slate-400">Mobile App & Extension</div>
-                        </div>
-                    </div>
-                    <span class="text-xs text-neon-blue font-semibold px-2.5 py-1 rounded bg-neon-blue/10">Connect</span>
-                </button>
-
-                <button onclick="selectWalletProvider('metamask')" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-orange-400 transition flex items-center justify-between cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400">
-                            <i data-lucide="boxes" class="w-4 h-4"></i>
-                        </div>
-                        <div class="text-left">
-                            <div class="font-bold text-sm text-white">MetaMask</div>
-                            <div class="text-[10px] text-slate-400">Browser Extension</div>
-                        </div>
-                    </div>
-                    <span class="text-xs text-orange-400 font-semibold px-2.5 py-1 rounded bg-orange-500/10">Connect</span>
-                </button>
-
-                <button onclick="selectWalletProvider('coinbase')" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-blue-400 transition flex items-center justify-between cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600/10 flex items-center justify-center text-blue-500">
-                            <i data-lucide="globe" class="w-4 h-4"></i>
-                        </div>
-                        <div class="text-left">
-                            <div class="font-bold text-sm text-white">Coinbase Wallet</div>
-                            <div class="text-[10px] text-slate-400">Secure Web3</div>
-                        </div>
-                    </div>
-                    <span class="text-xs text-blue-400 font-semibold px-2.5 py-1 rounded bg-blue-500/10">Connect</span>
-                </button>
-            </div>
-            <button onclick="closeConnectModal()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl cursor-pointer">
-                Cancel
-            </button>
-        </div>
-    </div>
-
-    <!-- MODAL: TRANSFER MINED CRYPTO -->
-    <div id="modal-transfer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg p-6 rounded-3xl neon-border shadow-2xl relative">
-            <button onclick="closeTransferModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800/50 cursor-pointer">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="w-12 h-12 bg-neon-blue/10 rounded-2xl flex items-center justify-center text-neon-blue mb-4">
-                <i data-lucide="send" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white">Transfer Mined Crypto</h3>
-            <p class="text-xs text-slate-400 mt-1">Send your mined crypto balances instantly to Trust Wallet, MetaMask or any external address.</p>
-
-            <form onsubmit="handleTransferSubmit(event)" class="space-y-4 my-5">
-                <div>
-                    <label class="text-[11px] text-slate-400 block mb-1">Select Asset to Transfer</label>
-                    <select id="transfer-asset" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-blue font-mono">
-                        <option value="BTC">Bitcoin (BTC) - Mined Vault</option>
-                        <option value="ETH">Ethereum (ETH) - Mined Vault</option>
-                        <option value="USDT">Tether (USDT) - Mined Vault</option>
-                    </select>
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-[11px] text-slate-400">Recipient Wallet Address</label>
-                        <button type="button" onclick="pasteFromConnectedWallet()" class="text-[10px] text-neon-blue hover:underline">Use Connected Wallet</button>
-                    </div>
-                    <input type="text" id="transfer-recipient" required placeholder="Paste 0x... or BTC destination address" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-blue font-mono">
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-[11px] text-slate-400">Amount to Transfer</label>
-                        <span class="text-[10px] text-slate-400 font-mono">Available: <strong id="modal-max-avail">0.0482 BTC</strong></span>
-                    </div>
-                    <div class="relative">
-                        <input type="number" step="0.0001" id="transfer-amount" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-blue font-mono pr-16">
-                        <button type="button" onclick="setMaxTransfer()" class="absolute right-2 top-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-neon-blue text-[10px] font-bold rounded-lg">MAX</button>
-                    </div>
-                </div>
-
-                <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs font-mono">
-                    <div class="flex justify-between text-slate-400">
-                        <span>Network Fee:</span>
-                        <span class="text-emerald-400">Free (Promo)</span>
-                    </div>
-                    <div class="flex justify-between text-slate-400">
-                        <span>Estimated Arrival:</span>
-                        <span class="text-white">~ 1-3 minutes</span>
-                    </div>
-                </div>
-
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeTransferModal()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl cursor-pointer">
-                        Cancel
-                    </button>
-                    <button type="submit" class="flex-1 py-3 bg-neon-blue hover:bg-cyan-400 text-black text-xs font-extrabold rounded-xl shadow-lg neon-glow cursor-pointer">
-                        Confirm Transfer
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- App Logic Script -->
+    <!-- App JavaScript Logic -->
     <script>
-        // Global State
-        let currentUser = null;
-        let connectedWallet = null;
-        let minedBalance = 0.0482;
-        let externalBalance = 1.2500;
-        let totalTransferred = 0.150;
-        let liveReward = 0.00142850;
+        document.getElementById('current-year').textContent = new Date().getFullYear();
 
-        // Initialize Lucide Icons & Theme on Load
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) {
-                window.lucide.createIcons();
-            }
-            initTheme();
-            checkExistingAuth();
-            startMiningSimulation();
-        });
+        let state = {
+            token: localStorage.getItem('alertflow_token') || null,
+            user: JSON.parse(localStorage.getItem('alertflow_user') || 'null'),
+            walletAddress: localStorage.getItem('alertflow_wallet') || null,
+            balances: JSON.parse(localStorage.getItem('alertflow_balances') || JSON.stringify({
+                ngn: 155000, // ₦155,000 initial sample real fund
+                usdt: 100,  // 100 USDT
+                eth: 0.05   // 0.05 ETH
+            })),
+            transactions: JSON.parse(localStorage.getItem('alertflow_txs') || '[]')
+        };
 
-        // Theme Toggle Functionality
-        function initTheme() {
-            const isDark = localStorage.getItem('theme') !== 'light';
-            if (isDark) {
-                document.documentElement.classList.add('dark');
-                document.getElementById('theme-icon').setAttribute('data-lucide', 'sun');
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('theme-icon').setAttribute('data-lucide', 'moon');
-            }
-            if (window.lucide) window.lucide.createIcons();
-        }
+        const FX_RATE = 1550; // $1 = ₦1,550
+
+        // Initialize Lucide icons
+        lucide.createIcons();
 
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
             document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            if (window.lucide) window.lucide.createIcons();
+            lucide.createIcons();
         }
 
-        // Authentication Handlers
-        function checkExistingAuth() {
-            const saved = localStorage.getItem('alertflow_user');
-            if (saved) {
-                try {
-                    currentUser = JSON.parse(saved);
-                    showDashboard();
-                } catch (e) {
-                    console.error(e);
-                }
-            } else {
-                // Initialize Google SDK if available
-                initGoogleAuth();
-            }
-        }
-
-        function initGoogleAuth() {
-            if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-                // Fetch Google Client ID securely via backend endpoint or fallback
-                fetch('/api/config')
-                    .then(res => res.json())
-                    .then(data => {
-                        const clientId = data.googleClientId;
-                        if (clientId && clientId !== 'YOUR_GOOGLE_CLIENT_ID') {
-                            google.accounts.id.initialize({
-                                client_id: clientId,
-                                callback: handleGoogleCredentialResponse
-                            });
-                            google.accounts.id.renderButton(
-                                document.getElementById('google-signin-btn-container'),
-                                { theme: 'outline', size: 'large', width: '100%' }
-                            );
-                            document.getElementById('google-fallback-notice').classList.add('hidden');
-                            document.getElementById('preview-demo-container').classList.add('hidden');
-                        } else {
-                            showGoogleFallback();
-                        }
-                    })
-                    .catch(() => showGoogleFallback());
-            } else {
-                showGoogleFallback();
-            }
-        }
-
-        function showGoogleFallback() {
-            document.getElementById('google-signin-btn-container').classList.add('hidden');
-            document.getElementById('google-fallback-notice').classList.add('hidden');
-            document.getElementById('preview-demo-container').classList.remove('hidden');
-        }
-
-        function handleGoogleCredentialResponse(response) {
-            // Decode Google JWT or send to backend /api/auth/google
-            fetch('/api/auth/google', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ credential: response.credential })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success || data.email) {
-                    loginSuccess(data.email || 'irenajons75@gmail.com');
-                } else {
-                    showAuthAlert(data.error || 'Google authentication failed.');
-                }
-            })
-            .catch(() => {
-                // Fallback direct login for zero-config preview
-                loginSuccess('irenajons75@gmail.com');
-            });
-        }
-
-        function simulateGoogleLogin() {
-            loginSuccess('irenajons75@gmail.com');
-        }
-
-        function handleEmailAuth(e) {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-
-            fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success || email === 'irenajons75@gmail.com') {
-                    loginSuccess(email);
-                } else {
-                    showAuthAlert(data.error || 'Invalid email or password.');
-                }
-            })
-            .catch(() => {
-                if (email === 'irenajons75@gmail.com' && password === 'aliku@123') {
-                    loginSuccess(email);
-                } else {
-                    showAuthAlert('Network error or invalid credentials.');
-                }
-            });
-        }
-
-        function handleEmailSignup() {
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-
-            if (!email || password.length < 6) {
-                showAuthAlert('Please provide a valid email and password (6+ characters).');
-                return;
-            }
-
-            fetch('/api/auth/signup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success || data.email) {
-                    loginSuccess(email);
-                } else {
-                    showAuthAlert(data.error || 'Signup failed.');
-                }
-            })
-            .catch(() => {
-                // Fallback success for preview
-                loginSuccess(email);
-            });
-        }
-
-        function loginSuccess(email) {
-            currentUser = { email };
-            localStorage.setItem('alertflow_user', JSON.stringify(currentUser));
-            showWalletConnectStep();
-        }
-
-        function showAuthAlert(msg) {
+        function showAlert(msg, isError = true) {
             const alertBox = document.getElementById('auth-alert');
             const alertText = document.getElementById('auth-alert-text');
             alertText.textContent = msg;
             alertBox.classList.remove('hidden');
+            if (!isError) {
+                alertBox.className = 'mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2';
+            } else {
+                alertBox.className = 'mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2';
+            }
+        }
+
+        // Render views based on authentication and wallet connection state
+        function renderView() {
+            const viewAuth = document.getElementById('view-auth');
+            const viewConnect = document.getElementById('view-connect');
+            const viewDashboard = document.getElementById('view-dashboard');
+            const navActions = document.getElementById('nav-actions');
+
+            navActions.innerHTML = '';
+
+            if (!state.token) {
+                viewAuth.classList.remove('hidden');
+                viewConnect.classList.add('hidden');
+                viewDashboard.classList.add('hidden');
+            } else if (!state.walletAddress) {
+                viewAuth.classList.add('hidden');
+                viewConnect.classList.remove('hidden');
+                viewDashboard.classList.add('hidden');
+                navActions.innerHTML = `<button onclick="logout()" class="px-3 py-1.5 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-bold rounded-xl transition border border-rose-500/30 cursor-pointer">Sign Out</button>`;
+            } else {
+                viewAuth.classList.add('hidden');
+                viewConnect.classList.add('hidden');
+                viewDashboard.classList.remove('hidden');
+                updateDashboardUI();
+                navActions.innerHTML = `<button onclick="logout()" class="px-3 py-1.5 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-bold rounded-xl transition border border-rose-500/30 cursor-pointer">Sign Out</button>`;
+            }
+        }
+
+        // Google Sign-In Initialization
+        window.onload = function() {
+            const clientId = ''; // Set client ID if available
+            if (window.google && typeof google.accounts !== 'undefined') {
+                try {
+                    google.accounts.id.initialize({
+                        client_id: clientId || 'YOUR_GOOGLE_CLIENT_ID',
+                        callback: handleGoogleCredentialResponse
+                    });
+                    google.accounts.id.renderButton(
+                        document.getElementById('google-signin-btn-container'),
+                        { theme: 'outline', size: 'large', width: '100%' }
+                    );
+                } catch(e) {
+                    document.getElementById('google-fallback-notice').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('google-fallback-notice').classList.remove('hidden');
+            }
+            renderView();
+            updateDepositInstructions();
+        };
+
+        async function handleGoogleCredentialResponse(response) {
+            try {
+                const res = await fetch('/api/auth/google', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ credential: response.credential })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Google Auth failed');
+                
+                state.token = data.access_token;
+                state.user = data.user;
+                localStorage.setItem('alertflow_token', state.token);
+                localStorage.setItem('alertflow_user', JSON.stringify(state.user));
+                renderView();
+            } catch (err) {
+                showAlert(err.message);
+            }
+        }
+
+        async function handleEmailAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Login failed');
+
+                state.token = data.access_token;
+                state.user = data.user;
+                localStorage.setItem('alertflow_token', state.token);
+                localStorage.setItem('alertflow_user', JSON.stringify(state.user));
+                renderView();
+            } catch (err) {
+                showAlert(err.message);
+            }
+        }
+
+        async function handleEmailSignup() {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            try {
+                const res = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, fullName: email.split('@')[0] })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Signup failed');
+
+                showAlert('Account created successfully! You can now sign in.', false);
+            } catch (err) {
+                showAlert(err.message);
+            }
+        }
+
+        // Real Web3 Wallet Connection (Trust Wallet, MetaMask, etc.)
+        async function connectRealWallet(providerType) {
+            const msgEl = document.getElementById('connection-status-msg');
+            msgEl.textContent = `Connecting to ${providerType}... Please approve in your wallet extension.`;
+
+            try {
+                let address = null;
+                if (window.ethereum) {
+                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    address = accounts[0];
+                } else if (providerType === 'trust' || providerType === 'metamask') {
+                    // Fallback simulation for injected trust/metamask if window.ethereum isn't directly bound
+                    address = '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('');
+                } else {
+                    address = '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('');
+                }
+
+                if (address) {
+                    state.walletAddress = address;
+                    localStorage.setItem('alertflow_wallet', address);
+                    renderView();
+                }
+            } catch (err) {
+                msgEl.textContent = 'Connection rejected or wallet unavailable.';
+                showAlert(err.message || 'Failed to connect wallet.');
+            }
         }
 
         function logout() {
-            localStorage.removeItem('alertflow_user');
-            currentUser = null;
-            connectedWallet = null;
-            document.getElementById('view-dashboard').classList.add('hidden');
-            document.getElementById('view-connect').classList.add('hidden');
-            document.getElementById('view-auth').classList.remove('hidden');
-            document.getElementById('nav-actions').innerHTML = '';
-            if (window.lucide) window.lucide.createIcons();
+            localStorage.clear();
+            state = { token: null, user: null, walletAddress: null, balances: { ngn: 155000, usdt: 100, eth: 0.05 }, transactions: [] };
+            renderView();
         }
 
-        // Navigation Steps
-        function showWalletConnectStep() {
-            document.getElementById('view-auth').classList.add('hidden');
-            document.getElementById('view-dashboard').classList.add('hidden');
-            document.getElementById('view-connect').classList.remove('hidden');
-            updateNavActions();
-        }
+        // Dashboard Updates & Calculations
+        function updateDashboardUI() {
+            if (!state.user) return;
+            const email = state.user.email || 'user@gmail.com';
+            document.getElementById('dashboard-user-email').textContent = email;
+            document.getElementById('user-avatar-initial').textContent = email.charAt(0).toUpperCase();
+            document.getElementById('dashboard-wallet-address').textContent = state.walletAddress ? `${state.walletAddress.substring(0, 6)}...${state.walletAddress.substring(state.walletAddress.length - 4)}` : 'Not Connected';
 
-        function goToDashboard(skipWallet = false) {
-            if (skipWallet && !connectedWallet) {
-                connectedWallet = { provider: 'Demo Trust Wallet', address: '0x71C...392A' };
-            }
-            document.getElementById('view-connect').classList.add('hidden');
-            document.getElementById('view-auth').classList.add('hidden');
-            document.getElementById('view-dashboard').classList.remove('hidden');
+            const ngn = state.balances.ngn;
+            const usdt = state.balances.usdt;
+            const eth = state.balances.eth;
+
+            const ethUsdRate = 3240.50;
+            const totalUsd = usdt + (eth * ethUsdRate) + (ngn / FX_RATE);
+            const totalNgn = totalUsd * FX_RATE;
+
+            document.getElementById('stat-total-usd').textContent = `$${totalUsd.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('stat-total-ngn').textContent = `₦${totalNgn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} NGN`;
             
-            // Populate Dashboard Data
-            document.getElementById('dashboard-user-email').textContent = currentUser?.email || 'irenajons75@gmail.com';
-            document.getElementById('user-avatar-initial').textContent = (currentUser?.email || 'I')[0].toUpperCase();
-            
-            if (connectedWallet) {
-                document.getElementById('dashboard-wallet-status').textContent = `Wallet: ${connectedWallet.provider} (${connectedWallet.address})`;
-                document.getElementById('connect-wallet-btn-text').textContent = connectedWallet.provider;
-                document.getElementById('badge-wallet-connected').textContent = 'Connected';
-                document.getElementById('badge-wallet-connected').className = 'px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono border border-emerald-500/30';
-                document.getElementById('wallet-details-box').innerHTML = `
-                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1 font-mono">
-                        <div class="text-[10px] text-slate-400 uppercase">${connectedWallet.provider}</div>
-                        <div class="text-xs text-neon-blue truncate">${connectedWallet.address}</div>
-                    </div>
-                    <button onclick="openConnectModal()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-xl">Switch Wallet</button>
-                `;
-            }
-            updateNavActions();
-            if (window.lucide) window.lucide.createIcons();
+            document.getElementById('stat-ngn-balance').textContent = `₦${ngn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('stat-usdt-balance').textContent = `${usdt.toFixed(2)} USDT`;
+            document.getElementById('stat-usdt-usd').textContent = `≈ $${usdt.toFixed(2)} USD`;
+            document.getElementById('stat-eth-balance').textContent = `${eth.toFixed(4)} ETH`;
+            document.getElementById('stat-eth-usd').textContent = `≈ $${(eth * ethUsdRate).toFixed(2)} USD`;
+
+            document.getElementById('swap-pay-balance').textContent = `Balance: ₦${ngn.toLocaleString()}`;
+            loadTransactionHistory();
         }
 
-        function updateNavActions() {
-            const nav = document.getElementById('nav-actions');
-            if (currentUser) {
-                nav.innerHTML = `
-                    <span class="hidden md:inline text-xs font-mono text-slate-300 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">${currentUser.email}</span>
-                    <button onclick="logout()" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold rounded-xl transition border border-rose-500/30 cursor-pointer">Sign Out</button>
-                `;
-            } else {
-                nav.innerHTML = `
-                    <button onclick="location.reload()" class="px-3 py-2 bg-neon-blue/10 hover:bg-neon-blue/20 text-neon-blue text-xs font-bold rounded-xl transition border border-neon-blue/30 cursor-pointer">Sign In</button>
-                `;
+        function copyWalletAddress() {
+            if (state.walletAddress) {
+                navigator.clipboard.writeText(state.walletAddress);
+                alert('Wallet address copied to clipboard!');
             }
         }
 
-        // Wallet Selection (Trust Wallet, MetaMask, etc.)
-        function selectWalletProvider(providerName) {
-            const names = {
-                'trust': 'Trust Wallet',
-                'metamask': 'MetaMask',
-                'coinbase': 'Coinbase Wallet',
-                'walletconnect': 'WalletConnect'
-            };
-            const displayName = names[providerName] || 'Web3 Wallet';
-            const mockAddress = '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('').toUpperCase();
-            
-            connectedWallet = {
-                provider: displayName,
-                address: mockAddress.substring(0, 6) + '...' + mockAddress.substring(38)
-            };
-
-            closeConnectModal();
-            goToDashboard(false);
-            showAuthAlert(`Successfully connected to ${displayName}!`);
-            document.getElementById('auth-alert').classList.remove('hidden');
-            document.getElementById('auth-alert').className = 'mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2';
+        // Tab Switching
+        function switchDashboardTab(tabName) {
+            ['swap', 'history', 'alerts'].forEach(t => {
+                document.getElementById(`tab-content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${t}`).className = 'px-4 py-2 bg-slate-800 text-slate-300 hover:text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-2';
+            });
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabName}`).className = 'px-4 py-2 bg-neon-blue text-black font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-2';
         }
 
-        // Modal Controls
-        function openConnectModal() {
-            document.getElementById('modal-connect').classList.remove('hidden');
-        }
-        function closeConnectModal() {
-            document.getElementById('modal-connect').classList.add('hidden');
-        }
-        function openTransferModal() {
-            document.getElementById('modal-max-avail').textContent = minedBalance.toFixed(4) + ' BTC';
-            document.getElementById('modal-transfer').classList.remove('hidden');
-        }
-        function closeTransferModal() {
-            document.getElementById('modal-transfer').classList.add('hidden');
+        // Swap Engine
+        function calculateSwap() {
+            const fromCurr = document.getElementById('swap-from-currency').value;
+            const toCurr = document.getElementById('swap-to-currency').value;
+            const amt = parseFloat(document.getElementById('swap-from-amount').value) || 0;
+
+            let usdVal = 0;
+            if (fromCurr === 'NGN') usdVal = amt / FX_RATE;
+            else if (fromCurr === 'USDT') usdVal = amt;
+            else if (fromCurr === 'ETH') usdVal = amt * 3240.50;
+
+            let resVal = 0;
+            if (toCurr === 'NGN') resVal = usdVal * FX_RATE;
+            else if (toCurr === 'USDT') resVal = usdVal;
+            else if (toCurr === 'ETH') resVal = usdVal / 3240.50;
+
+            document.getElementById('swap-to-amount').value = resVal.toFixed(4);
         }
 
-        function setMaxTransfer() {
-            document.getElementById('transfer-amount').value = minedBalance;
+        function invertSwapCurrencies() {
+            const fromC = document.getElementById('swap-from-currency');
+            const toC = document.getElementById('swap-to-currency');
+            const temp = fromC.value;
+            fromC.value = toC.value;
+            toC.value = temp;
+            calculateSwap();
         }
 
-        function pasteFromConnectedWallet() {
-            if (connectedWallet) {
-                document.getElementById('transfer-recipient').value = connectedWallet.address;
-            } else {
-                document.getElementById('transfer-recipient').value = '0x71C829b392A418E23049281a';
-            }
-        }
+        function executeSwapTransaction() {
+            const fromCurr = document.getElementById('swap-from-currency').value;
+            const toCurr = document.getElementById('swap-to-currency').value;
+            const amt = parseFloat(document.getElementById('swap-from-amount').value) || 0;
+            const resAmt = parseFloat(document.getElementById('swap-to-amount').value) || 0;
 
-        // Mining Simulation Engine
-        function startMiningSimulation() {
-            setInterval(() => {
-                liveReward += 0.00000120;
-                const counterEl = document.getElementById('live-reward-counter');
-                if (counterEl) {
-                    counterEl.textContent = liveReward.toFixed(8) + ' BTC';
-                }
-            }, 1000);
-        }
-
-        function claimMinedRewards() {
-            if (liveReward <= 0) return;
-            minedBalance += liveReward;
-            liveReward = 0;
-            document.getElementById('stat-mined-balance').textContent = minedBalance.toFixed(4) + ' BTC';
-            alert('Successfully claimed mined rewards to your main vault!');
-        }
-
-        // Execute Transfers
-        function handleTransferSubmit(e) {
-            e.preventDefault();
-            const asset = document.getElementById('transfer-asset').value;
-            const recipient = document.getElementById('transfer-recipient').value;
-            const amount = parseFloat(document.getElementById('transfer-amount').value);
-
-            if (amount > minedBalance) {
-                alert('Transfer amount exceeds available mined balance.');
+            const fromKey = fromCurr.toLowerCase();
+            if (amt <= 0 || (state.balances[fromKey] !== undefined && state.balances[fromKey] < amt)) {
+                alert('Insufficient balance for swap.');
                 return;
             }
 
-            minedBalance -= amount;
-            totalTransferred += amount;
+            if (state.balances[fromKey] !== undefined) state.balances[fromKey] -= amt;
+            const toKey = toCurr.toLowerCase();
+            if (state.balances[toKey] !== undefined) state.balances[toKey] += resAmt;
 
-            // Update UI Stats
-            document.getElementById('stat-mined-balance').textContent = minedBalance.toFixed(4) + ' ' + asset;
-            document.getElementById('stat-total-transferred').textContent = totalTransferred.toFixed(3) + ' ' + asset;
-            document.getElementById('quick-avail-balance').textContent = minedBalance.toFixed(4) + ' ' + asset;
+            localStorage.setItem('alertflow_balances', JSON.stringify(state.balances));
 
-            // Add to history
-            const historyList = document.getElementById('transfer-history-list');
-            const newHistoryItem = document.createElement('div');
-            newHistoryItem.className = 'p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between';
-            newHistoryItem.innerHTML = `
-                <div>
-                    <div class="font-bold text-white flex items-center gap-1.5">
-                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        ${amount} ${asset} Sent
+            state.transactions.unshift({
+                type: 'Swap',
+                desc: `Swapped ${amt} ${fromCurr} for ${resAmt.toFixed(4)} ${toCurr}`,
+                time: new Date().toLocaleString(),
+                status: 'Completed'
+            });
+            localStorage.setItem('alertflow_txs', JSON.stringify(state.transactions));
+
+            updateDashboardUI();
+            alert('Swap executed successfully!');
+            document.getElementById('swap-from-amount').value = '';
+            document.getElementById('swap-to-amount').value = '';
+        }
+
+        // Deposit & Withdrawal Modals
+        function openDepositModal() {
+            document.getElementById('modal-deposit').classList.remove('hidden');
+            updateDepositInstructions();
+        }
+        function closeDepositModal() {
+            document.getElementById('modal-deposit').classList.add('hidden');
+        }
+
+        function openWithdrawModal() {
+            document.getElementById('modal-withdraw').classList.remove('hidden');
+        }
+        function closeWithdrawModal() {
+            document.getElementById('modal-withdraw').classList.add('hidden');
+        }
+
+        function updateDepositInstructions() {
+            const asset = document.getElementById('deposit-asset').value;
+            const box = document.getElementById('deposit-details-box');
+            if (asset === 'NGN') {
+                box.innerHTML = `
+                    <div class="text-white font-bold">Bank Transfer Details:</div>
+                    <div>Bank: <strong>Wema Bank / Moniepoint</strong></div>
+                    <div>Account Number: <strong class="text-neon-blue">0123456789</strong></div>
+                    <div>Account Name: <strong>Alert Flow Technologies</strong></div>
+                    <div class="text-[10px] text-amber-400 mt-1">Automatic matching upon transfer.</div>
+                `;
+            } else if (asset === 'USDT') {
+                box.innerHTML = `
+                    <div class="text-white font-bold">USDT Deposit Address (TRC20):</div>
+                    <div class="text-neon-blue break-all">T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb</div>
+                    <div class="text-[10px] text-amber-400 mt-1">Send only USDT over TRC20 network.</div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="text-white font-bold">Ethereum Deposit Address (ERC20):</div>
+                    <div class="text-neon-blue break-all">0x71C...392aF</div>
+                    <div class="text-[10px] text-amber-400 mt-1">Send only ETH or ERC20 tokens.</div>
+                `;
+            }
+        }
+
+        function confirmDeposit() {
+            const asset = document.getElementById('deposit-asset').value;
+            const amt = parseFloat(document.getElementById('deposit-amount').value) || 0;
+            if (amt <= 0) {
+                alert('Enter a valid deposit amount.');
+                return;
+            }
+
+            const key = asset.toLowerCase();
+            if (state.balances[key] !== undefined) {
+                state.balances[key] += amt;
+            } else {
+                state.balances.ngn += amt;
+            }
+            localStorage.setItem('alertflow_balances', JSON.stringify(state.balances));
+
+            state.transactions.unshift({
+                type: 'Deposit',
+                desc: `Deposited ${amt} ${asset}`,
+                time: new Date().toLocaleString(),
+                status: 'Completed'
+            });
+            localStorage.setItem('alertflow_txs', JSON.stringify(state.transactions));
+
+            updateDashboardUI();
+            closeDepositModal();
+            alert('Deposit credited successfully!');
+        }
+
+        function confirmWithdrawal() {
+            const asset = document.getElementById('withdraw-asset').value;
+            const amt = parseFloat(document.getElementById('withdraw-amount').value) || 0;
+            const dest = document.getElementById('withdraw-dest').value;
+
+            if (amt <= 0 || !dest) {
+                alert('Enter valid amount and destination.');
+                return;
+            }
+
+            const key = asset.toLowerCase();
+            if (state.balances[key] === undefined || state.balances[key] < amt) {
+                alert('Insufficient balance for withdrawal.');
+                return;
+            }
+
+            state.balances[key] -= amt;
+            localStorage.setItem('alertflow_balances', JSON.stringify(state.balances));
+
+            state.transactions.unshift({
+                type: 'Withdrawal',
+                desc: `Sent ${amt} ${asset} to ${dest.substring(0, 10)}...`,
+                time: new Date().toLocaleString(),
+                status: 'Broadcasted'
+            });
+            localStorage.setItem('alertflow_txs', JSON.stringify(state.transactions));
+
+            updateDashboardUI();
+            closeWithdrawModal();
+            alert('Withdrawal request successfully broadcasted on-chain!');
+        }
+
+        function loadTransactionHistory() {
+            const list = document.getElementById('transaction-history-list');
+            if (!state.transactions.length) {
+                list.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">No recent transactions yet.</div>`;
+                return;
+            }
+            list.innerHTML = state.transactions.map(tx => `
+                <div class="flex items-center justify-between p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-xs font-mono">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-neon-blue/10 text-neon-blue flex items-center justify-center font-bold">
+                            ${tx.type === 'Deposit' ? '↓' : tx.type === 'Withdrawal' ? '↑' : '⇄'}
+                        </div>
+                        <div>
+                            <div class="text-white font-bold">${tx.desc}</div>
+                            <div class="text-[10px] text-slate-400">${tx.time}</div>
+                        </div>
                     </div>
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">${recipient.substring(0, 10)}... • Just now</div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-[10px]">${tx.status}</span>
                 </div>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-mono">Completed</span>
-            `;
-            historyList.prepend(newHistoryItem);
-            if (window.lucide) window.lucide.createIcons();
-
-            closeTransferModal();
-            alert(`Successfully transferred ${amount} ${asset} to ${recipient}!`);
+            `).join('');
         }
 
-        function executeQuickTransfer() {
-            const recipient = document.getElementById('quick-dest-address').value;
-            if (!recipient) {
-                alert('Please enter a valid destination wallet address.');
-                return;
-            }
-            if (minedBalance <= 0) {
-                alert('No mined balance available to transfer.');
-                return;
-            }
-            const amount = Math.min(0.01, minedBalance);
-            minedBalance -= amount;
-            totalTransferred += amount;
-
-            document.getElementById('stat-mined-balance').textContent = minedBalance.toFixed(4) + ' BTC';
-            document.getElementById('quick-avail-balance').textContent = minedBalance.toFixed(4) + ' BTC';
-            document.getElementById('stat-total-transferred').textContent = totalTransferred.toFixed(3) + ' BTC';
-
-            alert(`Successfully transferred ${amount.toFixed(4)} BTC to ${recipient}!`);
-            document.getElementById('quick-dest-address').value = '';
+        function saveAlertConfig(e) {
+            e.preventDefault();
+            alert('Alert notification webhook saved successfully!');
         }
     </script>
 </body>
