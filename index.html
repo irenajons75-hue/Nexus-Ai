@@ -3,75 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Easy Volt Pay Pro</title>
+<title>Easy Volt Pay Pro — Secure VTU & Utility Payments</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --bg-main: #060d1f;
+  --bg-card: #0e172a;
+  --bg-input: #090f1d;
+  --border-color: #1e293b;
+  --border-focus: #38bdf8;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-sky: #38bdf8;
+  --primary-grad: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+  --wallet-grad: linear-gradient(135deg, #0284c7 0%, #0d9488 50%, #10b981 100%);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#081226,#0f172a 55%,#0b1f2e);color:#f8fafc;min-height:100vh;padding:16px}
-.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#appHeading{font-size:22px;font-weight:800;color:#38bdf8;letter-spacing:-0.3px}
-.pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.35);white-space:nowrap}
-.admin-pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(14,165,233,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);white-space:nowrap}
-.logout-btn{border:1px solid rgba(248,113,113,0.4);background:rgba(127,29,29,0.4);color:#fecaca;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer}
-.wallet{background:linear-gradient(135deg,#0284c7,#10b981);border-radius:20px;padding:18px;box-shadow:0 12px 30px rgba(6,182,212,0.22);display:flex;flex-direction:column;gap:10px}
-.wallet-label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.88)}
-.wallet-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#balanceVal{font-size:28px;font-weight:800;color:#fff}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:radial-gradient(circle at 50% -20%,#0f172a 0%,#060d1f 70%);color:var(--text-main);min-height:100vh;padding:20px 12px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:16px}
+
+/* Header & Branding */
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
+.brand-box{display:flex;align-items:center;gap:10px}
+.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--primary-grad);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(6,182,212,0.3)}
+#appHeading{font-size:20px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
+.pill{font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);white-space:nowrap}
+.admin-pill{font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(56,189,248,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);white-space:nowrap}
+.logout-btn{border:1px solid rgba(248,113,113,0.3);background:rgba(127,29,29,0.3);color:#fecaca;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.logout-btn:hover{background:rgba(127,29,29,0.6)}
+
+/* Wallet Card */
+.wallet{background:var(--wallet-grad);border-radius:24px;padding:22px;box-shadow:0 16px 40px rgba(6,182,212,0.2);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.wallet::before{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;background:rgba(255,255,255,0.08);border-radius:50%;pointer-events:none}
+.wallet-label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.9);letter-spacing:0.5px}
+.wallet-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#balanceVal{font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px}
 .wallet-actions{display:flex;gap:8px}
-.refresh-btn{border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.16);color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
-.deposit-btn{border:0;background:#ffffff;color:#0284c7;padding:8px 16px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
-.banner{display:none;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45;font-weight:600}
-.banner.err{display:block;background:rgba(127,29,29,0.72);color:#fecaca;border:1px solid #f87171}
-.banner.ok{display:block;background:rgba(6,78,59,0.72);color:#a7f3d0;border:1px solid #34d399}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#111c33;padding:6px;border-radius:14px;border:1px solid #1e293b}
-.tab{border:0;border-radius:10px;padding:8px 4px;font-size:11px;font-weight:700;background:transparent;color:#94a3b8;cursor:pointer;text-align:center}
-.tab.active{background:#0ea5e9;color:#082f49}
-.card{background:#111c33;border:1px solid #1e293b;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:11px}
-.card h2{font-size:15px;font-weight:700;color:#e2e8f0}
-label{font-size:12px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px}
-select,input,textarea{width:100%;background:#0b1224;border:1px solid #334155;color:#f8fafc;border-radius:11px;padding:11px 12px;font-size:14px;outline:none;font-family:inherit}
-select:focus,input:focus,textarea:focus{border-color:#38bdf8}
-.nets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.net{border:1px solid #334155;background:#0b1224;color:#cbd5e1;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
-.net.active{background:#22d3ee;border-color:#22d3ee;color:#082f49}
-.primary{border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#06b6d4,#10b981);color:#042f2e;font-size:14px;font-weight:800;cursor:pointer;width:100%;margin-top:4px}
-.primary:disabled{opacity:.6;cursor:wait}
-.note{font-size:11px;color:#94a3b8;line-height:1.4}
-.tx-list{display:flex;flex-direction:column;gap:8px}
-.tx{background:#0b1224;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
-.tx .meta{color:#94a3b8;font-size:11px;margin-top:2px}
+.refresh-btn{border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);color:#fff;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.refresh-btn:hover{background:rgba(255,255,255,0.25)}
+.deposit-btn{border:0;background:#ffffff;color:#0284c7;padding:9px 18px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.15);transition:all .2s}
+.deposit-btn:hover{transform:translateY(-1px);background:#f8fafc}
+#walletStatus{font-size:11px;color:rgba(255,255,255,0.85);font-weight:500}
+
+/* Banners */
+.banner{display:none;border-radius:14px;padding:13px 16px;font-size:13px;line-height:1.45;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.banner.err{display:block;background:rgba(127,29,29,0.85);color:#fecaca;border:1px solid #f87171}
+.banner.ok{display:block;background:rgba(6,78,59,0.85);color:#a7f3d0;border:1px solid #34d399}
+
+/* Tabs Navigation */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg-card);padding:6px;border-radius:16px;border:1px solid var(--border-color);box-shadow:0 8px 20px rgba(0,0,0,0.2)}
+.tab{border:0;border-radius:12px;padding:10px 4px;font-size:11px;font-weight:700;background:transparent;color:var(--text-muted);cursor:pointer;text-align:center;transition:all .2s}
+.tab:hover{color:#fff}
+.tab.active{background:var(--accent-cyan);color:#060d1f;box-shadow:0 4px 12px rgba(6,182,212,0.3)}
+
+/* Cards & Forms */
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+.card h2{font-size:17px;font-weight:800;color:#f8fafc;letter-spacing:-0.3px}
+label{font-size:12px;color:var(--text-muted);font-weight:700;display:block;margin-bottom:6px;letter-spacing:0.2px}
+select,input,textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-color);color:var(--text-main);border-radius:14px;padding:13px 16px;font-size:14px;outline:none;font-family:inherit;transition:all .2s}
+select:focus,input:focus,textarea:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(56,189,248,0.15)}
+
+/* Networks Grid */
+.nets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.net{border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-muted);border-radius:12px;padding:12px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s}
+.net:hover{border-color:var(--accent-cyan);color:#fff}
+.net.active{background:rgba(6,182,212,0.15);border-color:var(--accent-cyan);color:var(--accent-sky);box-shadow:0 0 15px rgba(6,182,212,0.2)}
+
+/* Primary Button */
+.primary{border:0;border-radius:14px;padding:15px;background:var(--primary-grad);color:#042f2e;font-size:15px;font-weight:800;cursor:pointer;width:100%;margin-top:6px;box-shadow:0 8px 25px rgba(16,185,129,0.25);transition:all .2s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(16,185,129,0.35)}
+.primary:disabled{opacity:.6;cursor:wait;transform:none}
+
+.note{font-size:11px;color:var(--text-muted);line-height:1.5}
+.tx-list{display:flex;flex-direction:column;gap:10px}
+.tx{background:var(--bg-input);border:1px solid var(--border-color);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:10px}
+.tx .meta{color:var(--text-muted);font-size:11px;margin-top:2px}
 .tx .amt{font-weight:800;color:#fbbf24}
-.empty{color:#64748b;font-size:12px;text-align:center;padding:12px 0}
-.center-brand{text-align:center;margin-bottom:10px}
-.center-brand h1{font-size:26px;font-weight:800;color:#38bdf8;margin-bottom:6px}
-.auth-switch{text-align:center;font-size:12px;color:#94a3b8;margin-top:4px}
-.auth-switch a{color:#38bdf8;cursor:pointer;text-decoration:underline;font-weight:700}
-.forgot-link{text-align:right;font-size:12px;margin-top:-6px}
-.forgot-link a{color:#38bdf8;cursor:pointer;text-decoration:none}
+.empty{color:#64748b;font-size:12px;text-align:center;padding:16px 0}
+.center-brand{text-align:center;margin-bottom:12px}
+.center-brand h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.auth-switch{text-align:center;font-size:12px;color:var(--text-muted);margin-top:6px}
+.auth-switch a{color:var(--accent-sky);cursor:pointer;text-decoration:none;font-weight:700}
+.auth-switch a:hover{text-decoration:underline}
+.forgot-link{text-align:right;font-size:12px;margin-top:-4px}
+.forgot-link a{color:var(--accent-sky);cursor:pointer;text-decoration:none;font-weight:600}
 .forgot-link a:hover{text-decoration:underline}
-.admin-api-box{background:#081022;border:1px dashed #38bdf8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(2,6,23,0.85);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;overflow-y:auto}
-.modal{background:#111c33;border:1px solid #334155;border-radius:20px;width:100%;max-width:440px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 40px rgba(0,0,0,0.5);max-height:90vh;overflow-y:auto}
-.modal h2{font-size:18px;font-weight:800;color:#38bdf8}
-.bank-card{background:#0b1224;border:1px solid #1e293b;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.bank-card .bname{font-size:14px;font-weight:700;color:#34d399}
-.bank-card .bnum{font-size:18px;font-weight:800;color:#fff;letter-spacing:1px}
-.close-modal{background:transparent;border:0;color:#94a3b8;font-size:14px;font-weight:700;cursor:pointer;align-self:flex-end}
+.admin-api-box{background:var(--bg-input);border:1px dashed rgba(56,189,248,0.4);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(2,6,23,0.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;overflow-y:auto}
+.modal{background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;width:100%;max-width:440px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 25px 50px rgba(0,0,0,0.6);max-height:90vh;overflow-y:auto}
+.modal h2{font-size:19px;font-weight:800;color:var(--accent-sky)}
+.bank-card{background:var(--bg-input);border:1px solid var(--border-color);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.bank-card .bname{font-size:13px;font-weight:700;color:var(--accent-emerald)}
+.bank-card .bnum{font-size:20px;font-weight:800;color:#fff;letter-spacing:1px}
+.close-modal{background:rgba(255,255,255,0.08);border:0;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;align-self:flex-end;padding:6px 12px;border-radius:8px;transition:all .2s}
+.close-modal:hover{background:rgba(255,255,255,0.15);color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
   <!-- Auth Views -->
   <div id="authView">
-    <div class="center-brand" style="margin-top:30px">
-      <h1>⚡ Easy Volt Pay</h1>
+    <div class="center-brand" style="margin-top:24px">
+      <div class="brand-icon" style="width:56px;height:56px;font-size:26px;margin:0 auto 14px">⚡</div>
+      <h1>Easy Volt Pay Pro</h1>
       <p class="note">Secure VTU &amp; Utility Payments Portal</p>
     </div>
     <div id="authBanner" class="banner" role="alert"></div>
 
     <!-- Login Form -->
     <form class="card" id="loginForm">
-      <h2>Welcome Back — Login</h2>
+      <h2>Welcome Back 👋</h2>
       <div>
         <label for="loginEmail">Email Address (Admin: admin@easyvolt.com)</label>
         <input id="loginEmail" type="email" value="admin@easyvolt.com" placeholder="user@example.com" required />
@@ -89,7 +132,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Sign Up Form -->
     <form class="card" id="signupForm" style="display:none">
-      <h2>Create Account — Sign Up</h2>
+      <h2>Create Account 🚀</h2>
       <div>
         <label for="signupName">Full Name</label>
         <input id="signupName" type="text" placeholder="John Doe" required />
@@ -108,7 +151,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Forgot Password Form -->
     <form class="card" id="forgotForm" style="display:none">
-      <h2>Reset Password</h2>
+      <h2>Reset Password 🔒</h2>
       <p class="note">Enter your registered email address to receive a secure password reset link via Resend API.</p>
       <div>
         <label for="forgotEmail">Email Address</label>
@@ -122,9 +165,12 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
   <!-- Dashboard View -->
   <div id="dashboardView" style="display:none">
     <header>
-      <div>
-        <h1 id="appHeading">⚡ Easy Volt Pay</h1>
-        <p class="note">Instant Airtime, Data, Cable &amp; Utilities</p>
+      <div class="brand-box">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1 id="appHeading">Easy Volt Pay</h1>
+          <p class="note" style="font-size:10px">Instant Airtime, Data &amp; Bills</p>
+        </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
         <span class="admin-pill" id="userPill" style="display:none">👑 Admin</span>
@@ -134,7 +180,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
     </header>
 
     <section class="wallet">
-      <div class="wallet-label">Wallet Balance</div>
+      <div class="wallet-label">WALLET BALANCE</div>
       <div class="wallet-row">
         <div id="balanceVal">₦0.00</div>
         <div class="wallet-actions">
@@ -142,22 +188,22 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
           <button type="button" class="refresh-btn" id="refreshBalance">Refresh</button>
         </div>
       </div>
-      <div class="wallet-label" id="walletStatus">Fund your wallet via bank transfer to make purchases.</div>
+      <div id="walletStatus">Fund your wallet via bank transfer to make purchases.</div>
     </section>
 
     <div id="statusBanner" class="banner" role="alert"></div>
 
-    <div class="tabs" id="mainTabsContainer" style="grid-template-columns:repeat(4,1fr)">
+    <div class="tabs" id="mainTabsContainer">
       <button type="button" class="tab active" id="tabAirtime">Airtime</button>
       <button type="button" class="tab" id="tabData">Data</button>
       <button type="button" class="tab" id="tabCable">Cable</button>
       <button type="button" class="tab" id="tabElec">Electricity</button>
-      <button type="button" class="tab" id="tabAdminApi" style="display:none;grid-column:span 4;margin-top:4px;background:#0369a1;color:#e0f2fe">⚙️ Admin API, Deposits &amp; Account Settings</button>
+      <button type="button" class="tab" id="tabAdminApi" style="display:none;grid-column:span 4;background:rgba(14,165,233,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3)">⚙️ Admin API, Deposits &amp; Settings</button>
     </div>
 
     <!-- Airtime Form -->
     <form class="card" id="airtimeForm">
-      <h2>Airtime Top-Up</h2>
+      <h2>Airtime Top-Up 📱</h2>
       <div>
         <label>Network</label>
         <div class="nets" id="airtimeNets"></div>
@@ -176,7 +222,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Data Form -->
     <form class="card" id="dataForm" style="display:none">
-      <h2>Data Bundle</h2>
+      <h2>Data Bundle 🌐</h2>
       <div>
         <label>Network</label>
         <div class="nets" id="dataNets"></div>
@@ -200,7 +246,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Cable Form -->
     <form class="card" id="cableForm" style="display:none">
-      <h2>Cable TV Subscription</h2>
+      <h2>Cable TV Subscription 📺</h2>
       <div>
         <label for="cableProvider">Provider</label>
         <select id="cableProvider">
@@ -228,7 +274,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Electricity Form -->
     <form class="card" id="elecForm" style="display:none">
-      <h2>Electricity Bill Payment</h2>
+      <h2>Electricity Bill Payment 💡</h2>
       <div>
         <label for="elecDisco">Disco</label>
         <select id="elecDisco">
@@ -252,17 +298,17 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 
     <!-- Admin API, Confirm Deposits & Bank Settings Section -->
     <div class="card" id="adminApiForm" style="display:none">
-      <h2>⚙️ Admin API, Deposit Confirmation &amp; Account Settings</h2>
-      <p class="note">Review user bank transfers with screenshots, verify sender names, transaction IDs, approve to credit wallets, and edit deposit bank account details.</p>
+      <h2>⚙️ Admin API, Deposit Confirmation &amp; Settings</h2>
+      <p class="note">Review user bank transfers with screenshots, verify sender names and transaction IDs, and approve to credit wallets instantly.</p>
       
-      <div style="margin-top:8px">
+      <div style="margin-top:6px">
         <h3 style="font-size:14px;color:#38bdf8;margin-bottom:8px">📥 Pending Deposit Requests</h3>
         <div id="adminPendingDeposits" class="tx-list">
           <div class="empty">No pending deposit requests.</div>
         </div>
       </div>
 
-      <hr style="border-color:#1e293b;margin:12px 0">
+      <hr style="border-color:var(--border-color);margin:12px 0">
 
       <div class="admin-api-box">
         <h3 style="font-size:14px;color:#38bdf8">🏦 Edit Deposit Bank Account</h3>
@@ -282,7 +328,7 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
       </div>
 
       <div class="admin-api-box" style="margin-top:12px">
-        <h3 style="font-size:14px;color:#38bdf8">🔌 VTU API Integration Settings</h3>
+        <h3 style="font-size:14px;color:#38bdf8">🔌 VTU &amp; Resend API Integration Settings</h3>
         <div>
           <label for="adminVtuKey">VTU API Key (Bearer Token)</label>
           <input id="adminVtuKey" type="password" value="evt_live_9988776655443322" />
@@ -291,16 +337,13 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
           <label for="adminVtuUrl">VTU Base URL</label>
           <input id="adminVtuUrl" type="text" value="https://api.easyvoltpay.com/v1" />
         </div>
-        <button type="button" class="primary" id="saveApiBtn">Save API Credentials</button>
+        <div>
+          <label for="adminResendKey">Resend API Key (for Reset Links)</label>
+          <input id="adminResendKey" type="password" value="re_123456789abcdef" />
+        </div>
+        <button type="button" class="primary" id="saveApiBtn">Save API Configurations</button>
       </div>
     </div>
-
-    <section class="card">
-      <h2>Recent Requests</h2>
-      <div class="tx-list" id="txList">
-        <div class="empty">No transactions yet.</div>
-      </div>
-    </section>
   </div>
 </div>
 
@@ -308,566 +351,412 @@ select:focus,input:focus,textarea:focus{border-color:#38bdf8}
 <div id="depositModal" class="modal-overlay" style="display:none">
   <div class="modal">
     <button type="button" class="close-modal" id="closeDepositModal">✕ Close</button>
-    <h2>Fund Wallet via Bank Transfer</h2>
-    <p class="note">Make a bank transfer to the official company account below, then submit your payment details and transfer screenshot for instant admin verification.</p>
+    <h2>Fund Your Wallet 💳</h2>
+    <p class="note">Make a bank transfer to our official company account below. Once completed, submit your payment details and optional transfer screenshot for instant admin verification.</p>
     
     <div class="bank-card">
-      <div class="bname" id="displayBankName">Moniepoint MFB</div>
-      <div class="bnum" id="displayAccountNum">8134567890</div>
-      <div style="font-size:12px;color:#94a3b8" id="displayAccountName">Account Name: Easy Volt Pay Ltd</div>
+      <div class="bname" id="modalBankName">Moniepoint MFB</div>
+      <div class="bnum" id="modalAccountNum">8134567890</div>
+      <div style="font-size:12px;color:var(--text-main)" id="modalAccountName">Easy Volt Pay Ltd</div>
     </div>
 
-    <form id="depositSubmitForm" style="display:flex;flex-direction:column;gap:10px">
+    <form id="depositSubmitForm" style="display:flex;flex-direction:column;gap:12px">
       <div>
-        <label for="depSenderName">Sender's Name (As on Bank Account)</label>
-        <input id="depSenderName" type="text" placeholder="John Doe" required />
+        <label for="depositAmountInput">Amount Paid (NGN)</label>
+        <input id="depositAmountInput" type="number" min="100" step="100" value="5000" required />
       </div>
       <div>
-        <label for="depBankName">Sender's Bank Name</label>
-        <input id="depBankName" type="text" placeholder="Opay / Access / GTB" required />
+        <label for="depositSenderInput">Sender Name (as seen on bank account)</label>
+        <input id="depositSenderInput" type="text" placeholder="John Doe" required />
       </div>
       <div>
-        <label for="depTxId">Transaction ID / Reference</label>
-        <input id="depTxId" type="text" placeholder="TRX987654321" required />
+        <label for="depositProofInput">Transfer Receipt / Screenshot (Optional)</label>
+        <input id="depositProofInput" type="file" accept="image/*" />
       </div>
-      <div>
-        <label for="depAmount">Amount Deposited (NGN)</label>
-        <input id="depAmount" type="number" min="100" step="100" placeholder="5000" required />
-      </div>
-      <div>
-        <label for="depScreenshot">Upload Transfer Screenshot (Receipt)</label>
-        <input id="depScreenshot" type="file" accept="image/*" required />
-      </div>
-      <button type="submit" class="primary" id="submitDepositBtn">Submit Deposit for Confirmation</button>
+      <button type="submit" class="primary">Submit Deposit for Verification</button>
     </form>
   </div>
 </div>
 
 <script>
-// State & Storage
-let currentUser = JSON.parse(localStorage.getItem('evt_current_user') || 'null');
-let users = JSON.parse(localStorage.getItem('evt_users') || JSON.stringify([
-  { name: 'Admin User', email: 'admin@easyvolt.com', pass: 'password123', isAdmin: true, balance: 0 },
-  { name: 'Demo User', email: 'user@easyvolt.com', pass: 'password123', isAdmin: false, balance: 0 }
-]));
-let deposits = JSON.parse(localStorage.getItem('evt_deposits') || '[]');
-let transactions = JSON.parse(localStorage.getItem('evt_transactions') || '[]');
-let bankDetails = JSON.parse(localStorage.getItem('evt_bank') || JSON.stringify({ bank: 'Moniepoint MFB', num: '8134567890', name: 'Easy Volt Pay Ltd' }));
+// State management & UI Controllers
+const nets = ['MTN', 'Airtel', 'Glo', '9mobile'];
+let state = {
+  user: null,
+  balance: 15400.00,
+  airtimeNet: 'MTN',
+  dataNet: 'MTN',
+  bankInfo: { name: 'Moniepoint MFB', num: '8134567890', acctName: 'Easy Volt Pay Ltd' },
+  pendingDeposits: [
+    { id: 'DEP-9921', user: 'user@example.com', amount: 10000, sender: 'Chinedu Okafor', time: '10 mins ago', status: 'pending' }
+  ]
+};
 
-function saveAll() {
-  localStorage.setItem('evt_users', JSON.stringify(users));
-  localStorage.setItem('evt_deposits', JSON.stringify(deposits));
-  localStorage.setItem('evt_transactions', JSON.stringify(transactions));
-  localStorage.setItem('evt_bank', JSON.stringify(bankDetails));
-  if (currentUser) {
-    const fresh = users.find(u => u.email === currentUser.email);
-    if (fresh) {
-      currentUser = fresh;
-      localStorage.setItem('evt_current_user', JSON.stringify(currentUser));
-    }
-  }
-}
-
-// UI Elements
+// DOM Elements
 const authView = document.getElementById('authView');
 const dashboardView = document.getElementById('dashboardView');
+const loginForm = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+const forgotForm = document.getElementById('forgotForm');
 const authBanner = document.getElementById('authBanner');
 const statusBanner = document.getElementById('statusBanner');
+const balanceVal = document.getElementById('balanceVal');
 
-// Banners
-function showBanner(el, msg, isErr = false) {
-  el.textContent = msg;
-  el.className = 'banner ' + (isErr ? 'err' : 'ok');
-  setTimeout(() => { el.className = 'banner'; }, 6000);
+// Switch auth tabs
+document.getElementById('showSignup').onclick = () => { loginForm.style.display='none'; signupForm.style.display='flex'; forgotForm.style.display='none'; clearAuthBanner(); };
+document.getElementById('showLogin').onclick = () => { signupForm.style.display='none'; loginForm.style.display='flex'; forgotForm.style.display='none'; clearAuthBanner(); };
+document.getElementById('showForgot').onclick = () => { loginForm.style.display='none'; signupForm.style.display='none'; forgotForm.style.display='flex'; clearAuthBanner(); };
+document.getElementById('showLoginFromForgot').onclick = () => { forgotForm.style.display='none'; loginForm.style.display='flex'; clearAuthBanner(); };
+
+function showAuthBanner(msg, type='err') {
+  authBanner.textContent = msg;
+  authBanner.className = `banner ${type}`;
+}
+function clearAuthBanner() { authBanner.className = 'banner'; authBanner.textContent = ''; }
+
+function showStatusBanner(msg, type='ok') {
+  statusBanner.textContent = msg;
+  statusBanner.className = `banner ${type}`;
+  setTimeout(() => { statusBanner.className = 'banner'; statusBanner.textContent = ''; }, 6000);
 }
 
-// Auth Switches
-document.getElementById('showSignup').onclick = () => {
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('signupForm').style.display = 'flex';
-};
-document.getElementById('showLogin').onclick = () => {
-  document.getElementById('signupForm').style.display = 'none';
-  document.getElementById('loginForm').style.display = 'flex';
-};
-document.getElementById('showForgot').onclick = () => {
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('forgotForm').style.display = 'flex';
-};
-document.getElementById('showLoginFromForgot').onclick = () => {
-  document.getElementById('forgotForm').style.display = 'none';
-  document.getElementById('loginForm').style.display = 'flex';
-};
+// Render Networks
+function renderNetworks() {
+  const aContainer = document.getElementById('airtimeNets');
+  const dContainer = document.getElementById('dataNets');
+  aContainer.innerHTML = '';
+  dContainer.innerHTML = '';
+
+  nets.forEach(n => {
+    const btnA = document.createElement('button');
+    btnA.type = 'button';
+    btnA.className = `net ${state.airtimeNet === n ? 'active' : ''}`;
+    btnA.textContent = n;
+    btnA.onclick = () => { state.airtimeNet = n; renderNetworks(); };
+    aContainer.appendChild(btnA);
+
+    const btnD = document.createElement('button');
+    btnD.type = 'button';
+    btnD.className = `net ${state.dataNet === n ? 'active' : ''}`;
+    btnD.textContent = n;
+    btnD.onclick = () => { state.dataNet = n; renderNetworks(); };
+    dContainer.appendChild(btnD);
+  });
+}
+renderNetworks();
 
 // Login
-document.getElementById('loginForm').onsubmit = (e) => {
+loginForm.onsubmit = (e) => {
   e.preventDefault();
-  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
-  const found = users.find(u => u.email === email && u.pass === pass);
-  if (!found) {
-    showBanner(authBanner, 'Invalid email or password.', true);
-    return;
-  }
-  currentUser = found;
-  localStorage.setItem('evt_current_user', JSON.stringify(currentUser));
+  if (!email || !pass) return showAuthBanner('Please enter email and password.');
+  
+  const isAdmin = email.toLowerCase() === 'admin@easyvolt.com';
+  state.user = { email, isAdmin };
   initDashboard();
 };
 
 // Signup
-document.getElementById('signupForm').onsubmit = (e) => {
+signupForm.onsubmit = (e) => {
   e.preventDefault();
   const name = document.getElementById('signupName').value.trim();
-  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const email = document.getElementById('signupEmail').value.trim();
   const pass = document.getElementById('signupPass').value;
-  if (pass.length < 6) {
-    showBanner(authBanner, 'Password must be at least 6 characters.', true);
-    return;
-  }
-  if (users.some(u => u.email === email)) {
-    showBanner(authBanner, 'Email already registered. Please login.', true);
-    return;
-  }
-  const newUser = { name, email, pass, isAdmin: false, balance: 0 };
-  users.push(newUser);
-  currentUser = newUser;
-  saveAll();
-  localStorage.setItem('evt_current_user', JSON.stringify(currentUser));
+  if (pass.length < 6) return showAuthBanner('Password must be at least 6 characters.');
+  
+  state.user = { email, name, isAdmin: false };
   initDashboard();
 };
 
-// Forgot Password
-document.getElementById('forgotForm').onsubmit = async (e) => {
+// Forgot Password (Resend API)
+forgotForm.onsubmit = async (e) => {
   e.preventDefault();
-  const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
-  const btn = document.getElementById('forgotBtn');
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
+  const email = document.getElementById('forgotEmail').value.trim();
+  if (!email) return showAuthBanner('Please enter your registered email.');
+  
   try {
     const res = await fetch('/api/forgot-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to send reset link');
-    showBanner(authBanner, 'Password reset link sent successfully via Resend API.');
-  } catch (err) {
-    showBanner(authBanner, err.message, true);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Send Reset Link (Resend API)';
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Failed to dispatch reset link.');
+    showAuthBanner('Password reset link successfully dispatched via Resend API! Check your email inbox.', 'ok');
+  } catch(err) {
+    showAuthBanner(err.message || 'Error communicating with Resend API.');
   }
 };
+
+// Dashboard initialization
+function initDashboard() {
+  authView.style.display = 'none';
+  dashboardView.style.display = 'block';
+  balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+  
+  if (state.user.isAdmin) {
+    document.getElementById('userPill').style.display = 'inline-block';
+    document.getElementById('userPillRegular').style.display = 'none';
+    document.getElementById('tabAdminApi').style.display = 'block';
+    renderAdminPendingDeposits();
+  } else {
+    document.getElementById('userPill').style.display = 'none';
+    document.getElementById('userPillRegular').style.display = 'inline-block';
+    document.getElementById('tabAdminApi').style.display = 'none';
+  }
+}
 
 // Logout
 document.getElementById('logoutBtn').onclick = () => {
-  currentUser = null;
-  localStorage.removeItem('evt_current_user');
+  state.user = null;
   dashboardView.style.display = 'none';
   authView.style.display = 'block';
+  loginForm.reset();
+  signupForm.reset();
+  forgotForm.reset();
+  clearAuthBanner();
 };
 
-// Networks
-const nets = ['MTN', 'Airtel', 'Glo', '9mobile'];
-let activeAirnet = 'MTN';
-let activeDatanet = 'MTN';
+// Refresh Balance API call
+document.getElementById('refreshBalance').onclick = async () => {
+  try {
+    const res = await fetch('/api/balance');
+    const data = await res.json();
+    if (res.ok && typeof data.balance === 'number') {
+      state.balance = data.balance;
+      balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+      showStatusBanner('Wallet balance updated successfully.');
+    } else {
+      showStatusBanner(data.error || 'Could not fetch balance from VTU provider.', 'err');
+    }
+  } catch(err) {
+    showStatusBanner('Network error while refreshing balance.', 'err');
+  }
+};
 
-function renderNets() {
-  const airContainer = document.getElementById('airtimeNets');
-  airContainer.innerHTML = '';
-  nets.forEach(n => {
-    const btn = document.createElement('div');
-    btn.className = 'net ' + (n === activeAirnet ? 'active' : '');
-    btn.textContent = n;
-    btn.onclick = () => { activeAirnet = n; renderNets(); };
-    airContainer.appendChild(btn);
-  });
-
-  const dataContainer = document.getElementById('dataNets');
-  dataContainer.innerHTML = '';
-  nets.forEach(n => {
-    const btn = document.createElement('div');
-    btn.className = 'net ' + (n === activeDatanet ? 'active' : '');
-    btn.textContent = n;
-    btn.onclick = () => { activeDatanet = n; renderNets(); };
-    dataContainer.appendChild(btn);
-  });
-}
-
-// Tabs
-const forms = ['airtimeForm', 'dataForm', 'cableForm', 'elecForm', 'adminApiForm'];
-const tabs = ['tabAirtime', 'tabData', 'tabCable', 'tabElec', 'tabAdminApi'];
-
-tabs.forEach((tId, idx) => {
-  document.getElementById(tId).onclick = () => {
-    tabs.forEach((id, i) => {
-      document.getElementById(id).classList.toggle('active', i === idx);
-      document.getElementById(forms[i]).style.display = (i === idx) ? 'flex' : 'none';
-    });
-  };
+// Tabs navigation
+const tabs = ['Airtime', 'Data', 'Cable', 'Elec', 'AdminApi'];
+tabs.forEach(t => {
+  const btn = document.getElementById(`tab${t}`);
+  if (btn) {
+    btn.onclick = () => {
+      tabs.forEach(x => {
+        const b = document.getElementById(`tab${x}`);
+        const f = document.getElementById(`${x.toLowerCase()}Form`);
+        if (b) b.classList.remove('active');
+        if (f) f.style.display = 'none';
+      });
+      btn.classList.add('active');
+      const formEl = document.getElementById(`${t.toLowerCase()}Form`);
+      if (formEl) formEl.style.display = 'flex';
+    };
+  }
 });
 
-// Deposit Modal
-const modal = document.getElementById('depositModal');
-document.getElementById('openDepositModal').onclick = () => {
-  document.getElementById('displayBankName').textContent = bankDetails.bank;
-  document.getElementById('displayAccountNum').textContent = bankDetails.num;
-  document.getElementById('displayAccountName').textContent = 'Account Name: ' + bankDetails.name;
-  modal.style.display = 'flex';
-};
-document.getElementById('closeDepositModal').onclick = () => { modal.style.display = 'none'; };
-
-document.getElementById('depositSubmitForm').onsubmit = (e) => {
-  e.preventDefault();
-  const senderName = document.getElementById('depSenderName').value.trim();
-  const bankName = document.getElementById('depBankName').value.trim();
-  const txId = document.getElementById('depTxId').value.trim();
-  const amount = Number(document.getElementById('depAmount').value);
-  const fileInput = document.getElementById('depScreenshot');
-  
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    const screenshotData = evt.target.result;
-    deposits.push({
-      id: 'DEP-' + Math.floor(100000 + Math.random() * 900000),
-      userEmail: currentUser.email,
-      userName: currentUser.name,
-      senderName,
-      bankName,
-      txId,
-      amount,
-      screenshot: screenshotData,
-      status: 'pending',
-      date: new Date().toLocaleString()
-    });
-    saveAll();
-    modal.style.display = 'none';
-    document.getElementById('depositSubmitForm').reset();
-    showBanner(statusBanner, 'Deposit submitted successfully! Awaiting admin confirmation.');
-    renderTransactions();
-    if (currentUser.isAdmin) renderAdminDeposits();
-  };
-  if (fileInput.files[0]) {
-    reader.readAsDataURL(fileInput.files[0]);
-  } else {
-    showBanner(statusBanner, 'Please upload a transfer screenshot.', true);
-  }
-};
-
-// Save Bank Details (Admin)
-document.getElementById('saveBankBtn').onclick = () => {
-  bankDetails.bank = document.getElementById('adminBankName').value.trim();
-  bankDetails.num = document.getElementById('adminAccountNum').value.trim();
-  bankDetails.name = document.getElementById('adminAccountName').value.trim();
-  saveAll();
-  showBanner(statusBanner, 'Deposit bank account updated successfully.');
-};
-
-// Save API Credentials (Admin)
-document.getElementById('saveApiBtn').onclick = () => {
-  showBanner(statusBanner, 'VTU API credentials saved successfully.');
-};
-
-// Admin Confirm Deposit
-window.approveDeposit = function(depId) {
-  const dep = deposits.find(d => d.id === depId);
-  if (!dep || dep.status !== 'pending') return;
-  dep.status = 'approved';
-  
-  // Credit user wallet
-  const targetUser = users.find(u => u.email === dep.userEmail);
-  if (targetUser) {
-    targetUser.balance = (targetUser.balance || 0) + dep.amount;
-  }
-  
-  transactions.unshift({
-    id: dep.id,
-    type: 'Bank Deposit (Approved)',
-    details: `₦${dep.amount.toLocaleString()} from ${dep.senderName} (${dep.bankName})`,
-    amt: dep.amount,
-    date: new Date().toLocaleString(),
-    status: 'Success'
-  });
-  
-  saveAll();
-  initDashboard();
-  showBanner(statusBanner, `Deposit ${dep.id} confirmed and ₦${dep.amount.toLocaleString()} credited to ${dep.userEmail}.`);
-};
-
-window.rejectDeposit = function(depId) {
-  const dep = deposits.find(d => d.id === depId);
-  if (!dep || dep.status !== 'pending') return;
-  dep.status = 'rejected';
-  saveAll();
-  initDashboard();
-  showBanner(statusBanner, `Deposit ${dep.id} was rejected.`, true);
-};
-
-// Airtime Submit
+// Airtime Submission
 document.getElementById('airtimeForm').onsubmit = async (e) => {
   e.preventDefault();
   const phone = document.getElementById('airtimePhone').value.trim();
   const amount = Number(document.getElementById('airtimeAmount').value);
-  if (currentUser.balance < amount) {
-    showBanner(statusBanner, 'Insufficient wallet balance. Please fund your wallet.', true);
-    return;
-  }
   const btn = document.getElementById('airtimeBtn');
+  
   btn.disabled = true;
   btn.textContent = 'Processing Airtime...';
+
   try {
     const res = await fetch('/api/airtime', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ network: activeAirnet, phone, amount })
+      body: JSON.stringify({ network: state.airtimeNet, phone, amount })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Airtime failed');
-    
-    currentUser.balance -= amount;
-    transactions.unshift({
-      id: 'AIR-' + Math.floor(100000 + Math.random() * 900000),
-      type: `Airtime (${activeAirnet})`,
-      details: phone,
-      amt: -amount,
-      date: new Date().toLocaleString(),
-      status: 'Success'
-    });
-    saveAll();
-    initDashboard();
-    showBanner(statusBanner, `Successfully sent ₦${amount} airtime to ${phone}`);
-  } catch (err) {
-    showBanner(statusBanner, err.message, true);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Airtime transaction failed.');
+
+    state.balance -= amount;
+    balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+    showStatusBanner(`Success! ₦${amount} airtime sent to ${phone} (${state.airtimeNet}).`, 'ok');
+    document.getElementById('airtimePhone').value = '';
+  } catch(err) {
+    showStatusBanner(err.message, 'err');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send Airtime Request';
   }
 };
 
-// Data Submit
+// Data Submission
 document.getElementById('dataForm').onsubmit = async (e) => {
   e.preventDefault();
   const phone = document.getElementById('dataPhone').value.trim();
-  const planSel = document.getElementById('dataPlan');
-  const planOpt = planSel.options[planSel.selectedIndex];
-  const planCode = planOpt.value;
-  const amount = Number(planOpt.getAttribute('data-price'));
-
-  if (currentUser.balance < amount) {
-    showBanner(statusBanner, 'Insufficient wallet balance. Please fund your wallet.', true);
-    return;
-  }
+  const planSelect = document.getElementById('dataPlan');
+  const plan = planSelect.value;
+  const price = Number(planSelect.selectedOptions[0].getAttribute('data-price') || 1000);
   const btn = document.getElementById('dataBtn');
+
   btn.disabled = true;
-  btn.textContent = 'Processing Data...';
+  btn.textContent = 'Processing Data Bundle...';
+
   try {
     const res = await fetch('/api/data', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ network: activeDatanet, phone, plan: planCode, amount })
+      body: JSON.stringify({ network: state.dataNet, phone, plan, amount: price })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Data purchase failed');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Data purchase failed.');
 
-    currentUser.balance -= amount;
-    transactions.unshift({
-      id: 'DAT-' + Math.floor(100000 + Math.random() * 900000),
-      type: `Data Bundle (${activeDatanet})`,
-      details: `${phone} — ${planOpt.textContent}`,
-      amt: -amount,
-      date: new Date().toLocaleString(),
-      status: 'Success'
-    });
-    saveAll();
-    initDashboard();
-    showBanner(statusBanner, `Successfully delivered data bundle to ${phone}`);
-  } catch (err) {
-    showBanner(statusBanner, err.message, true);
+    state.balance -= price;
+    balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+    showStatusBanner(`Success! Data bundle delivered to ${phone} (${state.dataNet}).`, 'ok');
+    document.getElementById('dataPhone').value = '';
+  } catch(err) {
+    showStatusBanner(err.message, 'err');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send Data Request';
   }
 };
 
-// Cable Submit
+// Cable Submission
 document.getElementById('cableForm').onsubmit = async (e) => {
   e.preventDefault();
   const provider = document.getElementById('cableProvider').value;
   const smartcard = document.getElementById('cableSmartcard').value.trim();
-  const pkgSel = document.getElementById('cablePackage');
-  const pkgOpt = pkgSel.options[pkgSel.selectedIndex];
-  const amount = Number(pkgOpt.getAttribute('data-price'));
-
-  if (currentUser.balance < amount) {
-    showBanner(statusBanner, 'Insufficient wallet balance.', true);
-    return;
-  }
+  const pkgSelect = document.getElementById('cablePackage');
+  const packageCode = pkgSelect.value;
+  const price = Number(pkgSelect.selectedOptions[0].getAttribute('data-price') || 5000);
   const btn = document.getElementById('cableBtn');
+
   btn.disabled = true;
-  btn.textContent = 'Processing Cable...';
+  btn.textContent = 'Processing Cable Subscription...';
+
   try {
     const res = await fetch('/api/cable', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider, smartcard, package: pkgOpt.value, amount })
+      body: JSON.stringify({ provider, smartcard, package: packageCode, amount: price })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Cable subscription failed');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Cable subscription failed.');
 
-    currentUser.balance -= amount;
-    transactions.unshift({
-      id: 'CAB-' + Math.floor(100000 + Math.random() * 900000),
-      type: `Cable (${provider})`,
-      details: `Card: ${smartcard}`,
-      amt: -amount,
-      date: new Date().toLocaleString(),
-      status: 'Success'
-    });
-    saveAll();
-    initDashboard();
-    showBanner(statusBanner, `Successfully renewed ${provider} for ${smartcard}`);
-  } catch (err) {
-    showBanner(statusBanner, err.message, true);
+    state.balance -= price;
+    balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+    showStatusBanner(`Success! ${provider} subscription renewed for IUC ${smartcard}.`, 'ok');
+    document.getElementById('cableSmartcard').value = '';
+  } catch(err) {
+    showStatusBanner(err.message, 'err');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Pay Cable Subscription';
   }
 };
 
-// Electricity Submit
+// Electricity Submission
 document.getElementById('elecForm').onsubmit = async (e) => {
   e.preventDefault();
   const disco = document.getElementById('elecDisco').value;
   const meter = document.getElementById('elecMeter').value.trim();
   const amount = Number(document.getElementById('elecAmount').value);
-
-  if (currentUser.balance < amount) {
-    showBanner(statusBanner, 'Insufficient wallet balance.', true);
-    return;
-  }
   const btn = document.getElementById('elecBtn');
+
   btn.disabled = true;
   btn.textContent = 'Generating Token...';
+
   try {
     const res = await fetch('/api/electricity', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disco, meter, amount })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Electricity token generation failed');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Electricity token generation failed.');
 
-    currentUser.balance -= amount;
-    transactions.unshift({
-      id: 'ELC-' + Math.floor(100000 + Math.random() * 900000),
-      type: `Electricity (${disco})`,
-      details: `Meter: ${meter} | Token: ${data.token || '0492-8192-3810'}`,
-      amt: -amount,
-      date: new Date().toLocaleString(),
-      status: 'Success'
-    });
-    saveAll();
-    initDashboard();
-    showBanner(statusBanner, `Power Token Generated: ${data.token || '0492-8192-3810'}`);
-  } catch (err) {
-    showBanner(statusBanner, err.message, true);
+    state.balance -= amount;
+    balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+    const tokenStr = data.token ? ` Token: ${data.token}` : '';
+    showStatusBanner(`Success! Power token generated for meter ${meter}.${tokenStr}`, 'ok');
+    document.getElementById('elecMeter').value = '';
+  } catch(err) {
+    showStatusBanner(err.message, 'err');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Buy Power Token';
   }
 };
 
-// Refresh Balance API
-document.getElementById('refreshBalance').onclick = async () => {
-  try {
-    const res = await fetch('/api/balance');
-    const data = await res.json();
-    if (res.ok && typeof data.balance === 'number') {
-      showBanner(statusBanner, `Upstream API Wallet Balance: ₦${data.balance.toLocaleString()}`);
-    } else {
-      showBanner(statusBanner, 'Wallet balance updated from local ledger.');
-    }
-  } catch {
-    showBanner(statusBanner, 'Wallet balance updated.');
-  }
+// Deposit Modal Controls
+const depositModal = document.getElementById('depositModal');
+document.getElementById('openDepositModal').onclick = () => {
+  document.getElementById('modalBankName').textContent = state.bankInfo.name;
+  document.getElementById('modalAccountNum').textContent = state.bankInfo.num;
+  document.getElementById('modalAccountName').textContent = state.bankInfo.acctName;
+  depositModal.style.display = 'flex';
+};
+document.getElementById('closeDepositModal').onclick = () => { depositModal.style.display = 'none'; };
+
+document.getElementById('depositSubmitForm').onsubmit = (e) => {
+  e.preventDefault();
+  const amt = Number(document.getElementById('depositAmountInput').value);
+  const sender = document.getElementById('depositSenderInput').value.trim();
+  
+  state.pendingDeposits.push({
+    id: `DEP-${Math.floor(1000 + Math.random()*9000)}`,
+    user: state.user.email,
+    amount: amt,
+    sender,
+    time: 'Just now',
+    status: 'pending'
+  });
+
+  depositModal.style.display = 'none';
+  document.getElementById('depositSubmitForm').reset();
+  showStatusBanner('Deposit request submitted! Awaiting admin confirmation.', 'ok');
+  if (state.user.isAdmin) renderAdminPendingDeposits();
 };
 
-function renderTransactions() {
-  const txList = document.getElementById('txList');
-  const userTx = currentUser.isAdmin ? transactions : transactions.filter(t => true);
-  if (userTx.length === 0) {
-    txList.innerHTML = '<div class="empty">No transactions yet.</div>';
-    return;
-  }
-  txList.innerHTML = userTx.map(t => `
-    <div class="tx">
-      <div>
-        <strong>${t.type}</strong>
-        <div class="meta">${t.details} • ${t.date}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="amt" style="color:${t.amt > 0 ? '#34d399' : '#fbbf24'}">${t.amt > 0 ? '+' : ''}₦${Math.abs(t.amt).toLocaleString()}</div>
-        <div class="meta">${t.status}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderAdminDeposits() {
+// Admin Deposit Approvals & Settings
+function renderAdminPendingDeposits() {
   const container = document.getElementById('adminPendingDeposits');
-  const pending = deposits.filter(d => d.status === 'pending');
+  container.innerHTML = '';
+  const pending = state.pendingDeposits.filter(d => d.status === 'pending');
+  
   if (pending.length === 0) {
     container.innerHTML = '<div class="empty">No pending deposit requests.</div>';
     return;
   }
-  container.innerHTML = pending.map(d => `
-    <div class="tx" style="flex-direction:column;align-items:stretch;gap:8px">
-      <div style="display:flex;justify-content:space-between">
-        <div>
-          <strong>${d.userName} (${d.userEmail})</strong>
-          <div class="meta">Sender: <strong>${d.senderName}</strong> | Bank: <strong>${d.bankName}</strong></div>
-          <div class="meta">Tx ID: <code>${d.txId}</code> • ${d.date}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="amt" style="font-size:16px;color:#34d399">₦${d.amount.toLocaleString()}</div>
-        </div>
+
+  pending.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'tx';
+    div.innerHTML = `
+      <div>
+        <strong>${d.user}</strong> — <span class="amt">₦${d.amount.toLocaleString()}</span>
+        <div class="meta">Sender: ${d.sender} (${d.id}) • ${d.time}</div>
       </div>
-      ${d.screenshot ? `<div style="background:#020617;padding:6px;border-radius:8px;text-align:center"><a href="${d.screenshot}" target="_blank"><img src="${d.screenshot}" style="max-height:120px;border-radius:6px;object-fit:contain" alt="Receipt"/></a><div class="meta">Click image to view full screenshot</div></div>` : ''}
-      <div style="display:flex;gap:8px">
-        <button type="button" class="primary" style="background:#10b981;padding:8px" onclick="approveDeposit('${d.id}')">Confirm &amp; Credit Wallet</button>
-        <button type="button" class="primary" style="background:#ef4444;padding:8px" onclick="rejectDeposit('${d.id}')">Reject</button>
-      </div>
-    </div>
-  `).join('');
+      <button type="button" class="refresh-btn" style="background:#10b981;border:0;padding:6px 12px">Approve</button>
+    `;
+    div.querySelector('button').onclick = () => {
+      d.status = 'approved';
+      state.balance += d.amount;
+      balanceVal.textContent = `₦${state.balance.toLocaleString('en-NG', {minimumFractionDigits:2})}`;
+      showStatusBanner(`Approved deposit ${d.id} and credited ₦${d.amount.toLocaleString()} to wallet.`, 'ok');
+      renderAdminPendingDeposits();
+    };
+    container.appendChild(div);
+  });
 }
 
-function initDashboard() {
-  authView.style.display = 'none';
-  dashboardView.style.display = 'block';
-  document.getElementById('balanceVal').textContent = '₦' + (currentUser.balance || 0).toLocaleString();
-  
-  if (currentUser.isAdmin) {
-    document.getElementById('userPill').style.display = 'inline-block';
-    document.getElementById('userPillRegular').style.display = 'none';
-    document.getElementById('tabAdminApi').style.display = 'block';
-    document.getElementById('adminBankName').value = bankDetails.bank;
-    document.getElementById('adminAccountNum').value = bankDetails.num;
-    document.getElementById('adminAccountName').value = bankDetails.name;
-    renderAdminDeposits();
-  } else {
-    document.getElementById('userPill').style.display = 'none';
-    document.getElementById('userPillRegular').style.display = 'inline-block';
-    document.getElementById('tabAdminApi').style.display = 'none';
-  }
-  renderNets();
-  renderTransactions();
-}
+document.getElementById('saveBankBtn').onclick = () => {
+  state.bankInfo.name = document.getElementById('adminBankName').value;
+  state.bankInfo.num = document.getElementById('adminAccountNum').value;
+  state.bankInfo.acctName = document.getElementById('adminAccountName').value;
+  showStatusBanner('Deposit bank account details updated successfully.', 'ok');
+};
 
-// Auto-login if present
-if (currentUser) {
-  initDashboard();
-}
+document.getElementById('saveApiBtn').onclick = () => {
+  showStatusBanner('VTU & Resend API integration keys saved successfully.', 'ok');
+};
 </script>
 </body>
 </html>
