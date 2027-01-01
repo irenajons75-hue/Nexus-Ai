@@ -11,6 +11,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #appHeading{font-size:22px;font-weight:800;color:#38bdf8;letter-spacing:-0.3px}
 .pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.35);white-space:nowrap}
+.logout-btn{border:1px solid rgba(248,113,113,0.4);background:rgba(127,29,29,0.4);color:#fecaca;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer}
 .wallet{background:linear-gradient(135deg,#0284c7,#10b981);border-radius:20px;padding:18px;box-shadow:0 12px 30px rgba(6,182,212,0.22);display:flex;flex-direction:column;gap:8px}
 .wallet-label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.88)}
 .wallet-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -38,133 +39,185 @@ select:focus,input:focus{border-color:#38bdf8}
 .tx .meta{color:#94a3b8;font-size:11px;margin-top:2px}
 .tx .amt{font-weight:800;color:#fbbf24}
 .empty{color:#64748b;font-size:12px;text-align:center;padding:12px 0}
+.auth-container{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.auth-switch{text-align:center;font-size:12px;color:#94a3b8}
+.auth-switch a{color:#38bdf8;cursor:pointer;text-decoration:underline;font-weight:700}
+.center-brand{text-align:center;margin-bottom:10px}
+.center-brand h1{font-size:26px;font-weight:800;color:#38bdf8;margin-bottom:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <h1 id="appHeading">⚡ Easy Volt Pay</h1>
-      <p class="note">Instant Airtime, Data, Cable &amp; Utilities</p>
+  <div id="authView" style="display:none">
+    <div class="center-brand" style="margin-top:30px">
+      <h1>⚡ Easy Volt Pay</h1>
+      <p class="note">Secure VTU &amp; Utility Payments Portal</p>
     </div>
-    <span class="pill">Pro Active</span>
-  </header>
+    <div id="authBanner" class="banner" role="alert"></div>
 
-  <section class="wallet">
-    <div class="wallet-label">Wallet Balance (live via /api/balance)</div>
-    <div class="wallet-row">
-      <div id="balanceVal">—</div>
-      <button type="button" class="refresh-btn" id="refreshBalance">Refresh</button>
-    </div>
-    <div class="wallet-label" id="walletStatus">Tap Refresh after deploying to Vercel with VTU keys.</div>
-  </section>
+    <!-- Login Form -->
+    <form class="card" id="loginForm">
+      <h2>Welcome Back — Login</h2>
+      <div>
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" placeholder="user@example.com" required />
+      </div>
+      <div>
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="primary" id="loginBtn">Login to Account</button>
+      <div class="auth-switch">Don't have an account? <a id="showSignup">Sign Up</a></div>
+    </form>
 
-  <div id="statusBanner" class="banner" role="alert"></div>
-
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabAirtime">Airtime</button>
-    <button type="button" class="tab" id="tabData">Data</button>
-    <button type="button" class="tab" id="tabCable">Cable</button>
-    <button type="button" class="tab" id="tabElec">Electricity</button>
+    <!-- Sign Up Form -->
+    <form class="card" id="signupForm" style="display:none">
+      <h2>Create Account — Sign Up</h2>
+      <div>
+        <label for="signupName">Full Name</label>
+        <input id="signupName" type="text" placeholder="John Doe" required />
+      </div>
+      <div>
+        <label for="signupEmail">Email Address</label>
+        <input id="signupEmail" type="email" placeholder="user@example.com" required />
+      </div>
+      <div>
+        <label for="signupPass">Password</label>
+        <input id="signupPass" type="password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="primary" id="signupBtn">Create Account</button>
+      <div class="auth-switch">Already have an account? <a id="showLogin">Login</a></div>
+    </form>
   </div>
 
-  <form class="card" id="airtimeForm">
-    <h2>Airtime Top-Up</h2>
-    <div>
-      <label>Network</label>
-      <div class="nets" id="airtimeNets"></div>
-    </div>
-    <div>
-      <label for="airtimePhone">Phone Number</label>
-      <input id="airtimePhone" type="tel" placeholder="08012345678" required />
-    </div>
-    <div>
-      <label for="airtimeAmount">Amount (NGN)</label>
-      <input id="airtimeAmount" type="number" min="50" step="50" value="500" required />
-    </div>
-    <button type="submit" class="primary" id="airtimeBtn">Send Airtime Request</button>
-    <p class="note">Calls POST /api/airtime.</p>
-  </form>
+  <div id="dashboardView" style="display:none">
+    <header>
+      <div>
+        <h1 id="appHeading">⚡ Easy Volt Pay</h1>
+        <p class="note">Instant Airtime, Data, Cable &amp; Utilities</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="pill" id="userPill">Pro Active</span>
+        <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
 
-  <form class="card" id="dataForm" style="display:none">
-    <h2>Data Bundle</h2>
-    <div>
-      <label>Network</label>
-      <div class="nets" id="dataNets"></div>
-    </div>
-    <div>
-      <label for="dataPhone">Phone Number</label>
-      <input id="dataPhone" type="tel" placeholder="08012345678" required />
-    </div>
-    <div>
-      <label for="dataPlan">Data Plan</label>
-      <select id="dataPlan">
-        <option value="1GB-30D">1GB • 30 Days</option>
-        <option value="2GB-30D">2GB • 30 Days</option>
-        <option value="5GB-30D">5GB • 30 Days</option>
-        <option value="10GB-30D">10GB • 30 Days</option>
-      </select>
-    </div>
-    <button type="submit" class="primary" id="dataBtn">Send Data Request</button>
-    <p class="note">Calls POST /api/data.</p>
-  </form>
+    <section class="wallet">
+      <div class="wallet-label">Wallet Balance (live via /api/balance)</div>
+      <div class="wallet-row">
+        <div id="balanceVal">—</div>
+        <button type="button" class="refresh-btn" id="refreshBalance">Refresh</button>
+      </div>
+      <div class="wallet-label" id="walletStatus">Tap Refresh after deploying to Vercel with VTU keys.</div>
+    </section>
 
-  <form class="card" id="cableForm" style="display:none">
-    <h2>Cable TV Subscription</h2>
-    <div>
-      <label for="cableProvider">Provider</label>
-      <select id="cableProvider">
-        <option value="DSTV">DSTV</option>
-        <option value="GOTV">GOTV</option>
-        <option value="Startimes">Startimes</option>
-      </select>
-    </div>
-    <div>
-      <label for="cableSmartcard">Smartcard / IUC Number</label>
-      <input id="cableSmartcard" type="text" placeholder="1234567890" required />
-    </div>
-    <div>
-      <label for="cablePackage">Package</label>
-      <select id="cablePackage">
-        <option value="dstv-compact">DSTV Compact (₦10,500)</option>
-        <option value="dstv-premium">DSTV Premium (₦29,500)</option>
-        <option value="gotv-max">GOtv Max (₦5,700)</option>
-        <option value="startimes-basic">Startimes Basic (₦3,000)</option>
-      </select>
-    </div>
-    <button type="submit" class="primary" id="cableBtn">Pay Cable Subscription</button>
-    <p class="note">Calls POST /api/cable.</p>
-  </form>
+    <div id="statusBanner" class="banner" role="alert"></div>
 
-  <form class="card" id="elecForm" style="display:none">
-    <h2>Electricity Bill Payment</h2>
-    <div>
-      <label for="elecDisco">Disco</label>
-      <select id="elecDisco">
-        <option value="IKEDC">Ikeja Electric (IKEDC)</option>
-        <option value="EKEDC">Eko Electric (EKEDC)</option>
-        <option value="AEDC">Abuja Electric (AEDC)</option>
-        <option value="PHED">Port Harcourt Electric (PHED)</option>
-      </select>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabAirtime">Airtime</button>
+      <button type="button" class="tab" id="tabData">Data</button>
+      <button type="button" class="tab" id="tabCable">Cable</button>
+      <button type="button" class="tab" id="tabElec">Electricity</button>
     </div>
-    <div>
-      <label for="elecMeter">Meter Number</label>
-      <input id="elecMeter" type="text" placeholder="45012345678" required />
-    </div>
-    <div>
-      <label for="elecAmount">Amount (NGN)</label>
-      <input id="elecAmount" type="number" min="500" step="100" value="2000" required />
-    </div>
-    <button type="submit" class="primary" id="elecBtn">Buy Power Token</button>
-    <p class="note">Calls POST /api/electricity.</p>
-  </form>
 
-  <section class="card">
-    <h2>Recent Requests</h2>
-    <div class="tx-list" id="txList">
-      <div class="empty">No live API requests sent yet.</div>
-    </div>
-  </section>
+    <form class="card" id="airtimeForm">
+      <h2>Airtime Top-Up</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="airtimeNets"></div>
+      </div>
+      <div>
+        <label for="airtimePhone">Phone Number</label>
+        <input id="airtimePhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="airtimeAmount">Amount (NGN)</label>
+        <input id="airtimeAmount" type="number" min="50" step="50" value="500" required />
+      </div>
+      <button type="submit" class="primary" id="airtimeBtn">Send Airtime Request</button>
+      <p class="note">Calls POST /api/airtime.</p>
+    </form>
+
+    <form class="card" id="dataForm" style="display:none">
+      <h2>Data Bundle</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="dataNets"></div>
+      </div>
+      <div>
+        <label for="dataPhone">Phone Number</label>
+        <input id="dataPhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="dataPlan">Data Plan</label>
+        <select id="dataPlan">
+          <option value="1GB-30D">1GB • 30 Days</option>
+          <option value="2GB-30D">2GB • 30 Days</option>
+          <option value="5GB-30D">5GB • 30 Days</option>
+          <option value="10GB-30D">10GB • 30 Days</option>
+        </select>
+      </div>
+      <button type="submit" class="primary" id="dataBtn">Send Data Request</button>
+      <p class="note">Calls POST /api/data.</p>
+    </form>
+
+    <form class="card" id="cableForm" style="display:none">
+      <h2>Cable TV Subscription</h2>
+      <div>
+        <label for="cableProvider">Provider</label>
+        <select id="cableProvider">
+          <option value="DSTV">DSTV</option>
+          <option value="GOTV">GOTV</option>
+          <option value="Startimes">Startimes</option>
+        </select>
+      </div>
+      <div>
+        <label for="cableSmartcard">Smartcard / IUC Number</label>
+        <input id="cableSmartcard" type="text" placeholder="1234567890" required />
+      </div>
+      <div>
+        <label for="cablePackage">Package</label>
+        <select id="cablePackage">
+          <option value="dstv-compact">DSTV Compact (₦10,500)</option>
+          <option value="dstv-premium">DSTV Premium (₦29,500)</option>
+          <option value="gotv-max">GOtv Max (₦5,700)</option>
+          <option value="startimes-basic">Startimes Basic (₦3,000)</option>
+        </select>
+      </div>
+      <button type="submit" class="primary" id="cableBtn">Pay Cable Subscription</button>
+      <p class="note">Calls POST /api/cable.</p>
+    </form>
+
+    <form class="card" id="elecForm" style="display:none">
+      <h2>Electricity Bill Payment</h2>
+      <div>
+        <label for="elecDisco">Disco</label>
+        <select id="elecDisco">
+          <option value="IKEDC">Ikeja Electric (IKEDC)</option>
+          <option value="EKEDC">Eko Electric (EKEDC)</option>
+          <option value="AEDC">Abuja Electric (AEDC)</option>
+          <option value="PHED">Port Harcourt Electric (PHED)</option>
+        </select>
+      </div>
+      <div>
+        <label for="elecMeter">Meter Number</label>
+        <input id="elecMeter" type="text" placeholder="45012345678" required />
+      </div>
+      <div>
+        <label for="elecAmount">Amount (NGN)</label>
+        <input id="elecAmount" type="number" min="500" step="100" value="2000" required />
+      </div>
+      <button type="submit" class="primary" id="elecBtn">Buy Power Token</button>
+      <p class="note">Calls POST /api/electricity.</p>
+    </form>
+
+    <section class="card">
+      <h2>Recent Requests</h2>
+      <div class="tx-list" id="txList">
+        <div class="empty">No live API requests sent yet.</div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -176,6 +229,12 @@ select:focus,input:focus{border-color:#38bdf8}
     var saved = localStorage.getItem('easyvolt_history');
     if (saved) history = JSON.parse(saved);
   } catch(e){}
+
+  function showAuthBanner(kind,msg){
+    var b=document.getElementById('authBanner');
+    b.className='banner '+kind;
+    b.textContent=msg;
+  }
 
   function showBanner(kind,msg){
     var b=document.getElementById('statusBanner');
@@ -236,6 +295,79 @@ select:focus,input:focus{border-color:#38bdf8}
     if(data&&data.error) return data.error;
     return 'Backend /api unavailable in Preview (HTTP '+(status||0)+'). Deploy to Vercel and set VTU keys.';
   }
+
+  function checkAuth(){
+    var user=null;
+    try {
+      user=JSON.parse(localStorage.getItem('easyvolt_user')||'null');
+    } catch(e){}
+    if(user && user.email){
+      document.getElementById('authView').style.display='none';
+      document.getElementById('dashboardView').style.display='flex';
+      document.getElementById('userPill').textContent=user.name||user.email;
+      renderNets('airtimeNets',airtimeNet,function(n){airtimeNet=n;renderNets('airtimeNets',airtimeNet,arguments.callee)});
+      renderNets('dataNets',dataNet,function(n){dataNet=n;renderNets('dataNets',dataNet,arguments.callee)});
+      renderHistory();
+      refreshBalance();
+    } else {
+      document.getElementById('authView').style.display='block';
+      document.getElementById('dashboardView').style.display='none';
+    }
+  }
+
+  document.getElementById('showSignup').onclick=function(){
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('signupForm').style.display='flex';
+    showAuthBanner('','');
+  };
+  document.getElementById('showLogin').onclick=function(){
+    document.getElementById('signupForm').style.display='none';
+    document.getElementById('loginForm').style.display='flex';
+    showAuthBanner('','');
+  };
+
+  document.getElementById('signupForm').onsubmit=function(e){
+    e.preventDefault();
+    var name=document.getElementById('signupName').value.trim();
+    var email=document.getElementById('signupEmail').value.trim().toLowerCase();
+    var pass=document.getElementById('signupPass').value;
+    if(!name || !email || pass.length<6){
+      showAuthBanner('err','Please enter valid details (Password min 6 chars).');
+      return;
+    }
+    var users=[];
+    try { users=JSON.parse(localStorage.getItem('easyvolt_users')||'[]'); } catch(e){}
+    var existing=users.find(function(u){return u.email===email});
+    if(existing){
+      showAuthBanner('err','Email already registered. Please login.');
+      return;
+    }
+    users.push({name:name,email:email,pass:pass});
+    try { localStorage.setItem('easyvolt_users', JSON.stringify(users)); } catch(e){}
+    try { localStorage.setItem('easyvolt_user', JSON.stringify({name:name,email:email})); } catch(e){}
+    showAuthBanner('ok','Account created successfully!');
+    setTimeout(checkAuth,500);
+  };
+
+  document.getElementById('loginForm').onsubmit=function(e){
+    e.preventDefault();
+    var email=document.getElementById('loginEmail').value.trim().toLowerCase();
+    var pass=document.getElementById('loginPass').value;
+    var users=[];
+    try { users=JSON.parse(localStorage.getItem('easyvolt_users')||'[]'); } catch(e){}
+    var user=users.find(function(u){return u.email===email && u.pass===pass});
+    if(!user){
+      showAuthBanner('err','Invalid email or password.');
+      return;
+    }
+    try { localStorage.setItem('easyvolt_user', JSON.stringify({name:user.name,email:user.email})); } catch(e){}
+    checkAuth();
+  };
+
+  document.getElementById('logoutBtn').onclick=function(){
+    try { localStorage.removeItem('easyvolt_user'); } catch(e){}
+    checkAuth();
+  };
 
   function refreshBalance(){
     var ws=document.getElementById('walletStatus');
@@ -370,24 +502,19 @@ select:focus,input:focus{border-color:#38bdf8}
       return res.json().catch(function(){return {}}).then(function(data){
         if(!res.ok){
           showBanner('err',parseError(data,res.status));
-          addHistory(disco+' Power • ₦'+amount,meterNumber,'Failed');
+          addHistory(disco+' Electricity',meterNumber,'Failed');
         }else{
-          var tokenMsg = data.token ? ' Token: '+data.token : (data.message||'Power purchased');
-          showBanner('ok',tokenMsg);
-          addHistory(disco+' Power • ₦'+amount,meterNumber,data.status||'Success');
+          showBanner('ok',data.message||'Electricity token generated.');
+          addHistory(disco+' Electricity',meterNumber,data.status||'Success');
         }
       });
     }).catch(function(){
       showBanner('err','Requires Vercel Deployment.');
-      addHistory(disco+' Power • ₦'+amount,meterNumber,'Queued');
+      addHistory(disco+' Electricity',meterNumber,'Queued');
     }).finally(function(){btn.disabled=false});
   };
 
-  function pickAirtimeNet(n){airtimeNet=n;renderNets('airtimeNets',airtimeNet,pickAirtimeNet);}
-  function pickDataNet(n){dataNet=n;renderNets('dataNets',dataNet,pickDataNet);}
-  renderNets('airtimeNets',airtimeNet,pickAirtimeNet);
-  renderNets('dataNets',dataNet,pickDataNet);
-  renderHistory();
+  checkAuth();
 })();
 </script>
 </body>
