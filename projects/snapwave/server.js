@@ -7,18 +7,19 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const JWT_SECRET = process.env.JWT_SECRET || 'snapwave_jwt_secret';
+const JWT_SECRET = process.env.JWT_SECRET || 'snapwave_secret_key';
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static('.'));
+app.use(express.static(__dirname));
 
-// Initialize SQLite DB
+// Initialize SQLite Database
 const db = new sqlite3.Database('./snapwave.db', (err) => {
-    if (err) console.error('DB Error:', err.message);
+    if (err) console.error('Database connection error:', err.message);
     else console.log('Connected to SQLite database.');
 });
 
+// Create Tables
 db.serialize(() => {
     db.run(`CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,182 +27,262 @@ db.serialize(() => {
         username TEXT UNIQUE NOT NULL,
         email TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
-        isAdmin INTEGER DEFAULT 0,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+        avatar TEXT DEFAULT 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+        bio TEXT DEFAULT 'Riding the SnapWave 🌊',
+        followers_count INTEGER DEFAULT 0,
+        following_count INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
     db.run(`CREATE TABLE IF NOT EXISTS posts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        userId INTEGER,
+        user_id INTEGER,
         content TEXT,
-        mediaUrl TEXT,
-        audience TEXT DEFAULT 'Public',
-        location TEXT,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY(userId) REFERENCES users(id)
+        media TEXT,
+        likes_count INTEGER DEFAULT 0,
+        comments_count INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY(user_id) REFERENCES users(id)
     )`);
 
     db.run(`CREATE TABLE IF NOT EXISTS likes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        userId INTEGER,
-        postId INTEGER,
-        UNIQUE(userId, postId)
+        user_id INTEGER,
+        post_id INTEGER,
+        FOREIGN KEY(user_id) REFERENCES users(id),
+        FOREIGN KEY(post_id) REFERENCES posts(id)
     )`);
 
     db.run(`CREATE TABLE IF NOT EXISTS comments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        userId INTEGER,
-        postId INTEGER,
-        content TEXT,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY(userId) REFERENCES users(id),
-        FOREIGN KEY(postId) REFERENCES posts(id)
+        post_id INTEGER,
+        user_id INTEGER,
+        text TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY(post_id) REFERENCES posts(id),
+        FOREIGN KEY(user_id) REFERENCES users(id)
     )`);
 
-    // Seed admin user if not exists
-    db.get(`SELECT * FROM users WHERE email = ?`, ['admin@snapwave.app'], async (err, row) => {
-        if (!row) {
-            const hashed = await bcrypt.hash('admin123', 10);
-            db.run(`INSERT INTO users (name, username, email, password, isAdmin) VALUES (?, ?, ?, ?, ?)`,
-                ['SnapWave Admin', 'admin', 'admin@snapwave.app', hashed, 1]);
+    db.run(`CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id INTEGER,
+        receiver_id INTEGER,
+        text TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY(sender_id) REFERENCES users(id),
+        FOREIGN KEY(receiver_id) REFERENCES users(id)
+    )`);
+
+    db.run(`CREATE TABLE IF NOT EXISTS reels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        caption TEXT,
+        video_url TEXT,
+        likes_count INTEGER DEFAULT 0,
+        FOREIGN KEY(user_id) REFERENCES users(id)
+    )`);
+
+    db.run(`CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        actor_id INTEGER,
+        type TEXT,
+        message TEXT,
+        is_read INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY(user_id) REFERENCES users(id),
+        FOREIGN KEY(actor_id) REFERENCES users(id)
+    )`);
+
+    // Seed initial demo data if empty
+    db.get("SELECT COUNT(*) as count FROM users", (err, row) => {
+        if (row.count === 0) {
+            const hash = bcrypt.hashSync('password123', 8);
+            db.run(`INSERT INTO users (name, username, email, password, avatar, bio) VALUES (?, ?, ?, ?, ?, ?)`,
+                ['Amina Bello', 'amina_dev', 'amina@snapwave.com', hash, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', 'Full-stack developer & tech enthusiast 🚀']);
+            db.run(`INSERT INTO users (name, username, email, password, avatar, bio) VALUES (?, ?, ?, ?, ?, ?)`,
+                ['Chidi Okafor', 'chidi_designs', 'chidi@snapwave.com', hash, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 'UI/UX Designer in Lagos 🎨']);
+            
+            db.run(`INSERT INTO posts (user_id, content, media, likes_count, comments_count) VALUES (?, ?, ?, ?, ?)`,
+                [1, 'Just deployed my first full-stack application on SnapWave! The vibes here are immaculate 🚀🌊', 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600', 14, 2]);
+            db.run(`INSERT INTO posts (user_id, content, media, likes_count, comments_count) VALUES (?, ?, ?, ?, ?)`,
+                [2, 'Catching the sunset at Tarkwa Bay. Lagos never stops inspiring! 🌅✨', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600', 38, 5]);
+
+            db.run(`INSERT INTO reels (user_id, caption, video_url, likes_count) VALUES (?, ?, ?, ?)`,
+                [2, 'Lagos weekend energy is unmatched! 🇳🇬🔥 #SnapWave', 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-neon-sign-lights-41695-large.mp4', 120]);
+            
+            console.log('✨ Seeded initial real data into database.');
         }
     });
 });
 
-// Middleware auth
-function authenticateToken(req, res, next) {
+// Auth Middleware
+function verifyToken(req, res, next) {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    if (!token) return res.status(401).json({ error: 'Access token required' });
-
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.status(403).json({ error: 'Invalid or expired token' });
-        req.user = user;
+    if (!authHeader) return res.status(401).json({ error: 'No token provided' });
+    const token = authHeader.split(' ')[1];
+    jwt.verify(token, JWT_SECRET, (err, decoded) => {
+        if (err) return res.status(403).json({ error: 'Failed to authenticate token' });
+        req.userId = decoded.id;
         next();
     });
 }
 
-// Auth Routes
-app.post('/api/auth/register', async (req, res) => {
+// --- AUTH ROUTES ---
+app.post('/api/auth/register', (req, res) => {
     const { name, username, email, password } = req.body;
     if (!name || !username || !email || !password) {
-        return res.status(400).json({ error: 'All fields are required' });
+        return res.status(400).json({ error: 'Please fill all required fields' });
     }
-
-    try {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        db.run(`INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)`,
-            [name, username, email, hashedPassword], function(err) {
-                if (err) return res.status(400).json({ error: 'Username or email already exists' });
-                const userId = this.lastID;
-                const token = jwt.sign({ id: userId, email, name, username, isAdmin: 0 }, JWT_SECRET);
-                res.json({ token, user: { id: userId, name, username, email, isAdmin: 0 } });
+    const hashedPassword = bcrypt.hashSync(password, 8);
+    db.run(`INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)`,
+        [name, username, email, hashedPassword], function(err) {
+            if (err) return res.status(400).json({ error: 'Username or email already exists' });
+            const token = jwt.sign({ id: this.lastID }, JWT_SECRET, { expiresIn: '7d' });
+            db.get(`SELECT id, name, username, email, avatar, bio, followers_count, following_count FROM users WHERE id = ?`, [this.lastID], (err, user) => {
+                res.json({ token, user });
             });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+        });
 });
 
 app.post('/api/auth/login', (req, res) => {
     const { email, password } = req.body;
-    db.get(`SELECT * FROM users WHERE email = ?`, [email], async (err, user) => {
+    db.get(`SELECT * FROM users WHERE email = ?`, [email], (err, user) => {
         if (err || !user) return res.status(400).json({ error: 'Invalid email or password' });
-
-        const validPass = await bcrypt.compare(password, user.password);
-        if (!validPass) return res.status(400).json({ error: 'Invalid email or password' });
-
-        const token = jwt.sign({ id: user.id, email: user.email, name: user.name, username: user.username, isAdmin: user.isAdmin }, JWT_SECRET);
-        res.json({ token, user: { id: user.id, name: user.name, username: user.username, email: user.email, isAdmin: user.isAdmin } });
+        const isValid = bcrypt.compareSync(password, user.password);
+        if (!isValid) return res.status(400).json({ error: 'Invalid email or password' });
+        
+        const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
+        const { password: _, ...userData } = user;
+        res.json({ token, user: userData });
     });
 });
 
-// Posts API
-app.get('/api/posts', authenticateToken, (req, res) => {
+// --- POSTS ROUTES ---
+app.get('/api/posts', verifyToken, (req, res) => {
     const query = `
-        SELECT p.*, u.name as authorName, u.username as authorUsername,
-        (SELECT COUNT(*) FROM likes l WHERE l.postId = p.id) as likesCount,
-        (SELECT COUNT(*) FROM comments c WHERE c.postId = p.id) as commentsCount,
-        (SELECT COUNT(*) FROM likes l WHERE l.postId = p.id AND l.userId = ?) as isLiked
-        FROM posts p
-        JOIN users u ON p.userId = u.id
-        ORDER BY p.createdAt DESC
+        SELECT posts.*, users.name, users.username, users.avatar,
+        (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id AND likes.user_id = ?) as isLiked
+        FROM posts
+        JOIN users ON posts.user_id = users.id
+        ORDER BY posts.created_at DESC
     `;
-    db.all(query, [req.user.id], (err, rows) => {
+    db.all(query, [req.userId], (err, posts) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json(rows);
+        res.json(posts);
     });
 });
 
-app.post('/api/posts', authenticateToken, (req, res) => {
-    const { content, mediaUrl, audience, location } = req.body;
-    db.run(`INSERT INTO posts (userId, content, mediaUrl, audience, location) VALUES (?, ?, ?, ?, ?)`,
-        [req.user.id, content, mediaUrl, audience || 'Public', location], function(err) {
-            if (err) return res.status(500).json({ error: err.message });
-            const postId = this.lastID;
-            db.get(`SELECT p.*, u.name as authorName, u.username as authorUsername FROM posts p JOIN users u ON p.userId = u.id WHERE p.id = ?`,
-                [postId], (err, row) => {
-                    if (err) return res.status(500).json({ error: err.message });
-                    res.json({ ...row, likesCount: 0, commentsCount: 0, isLiked: 0 });
-                });
+app.post('/api/posts', verifyToken, (req, res) => {
+    const { content, media } = req.body;
+    if (!content && !media) return res.status(400).json({ error: 'Post cannot be empty' });
+    
+    db.run(`INSERT INTO posts (user_id, content, media) VALUES (?, ?, ?)`, [req.userId, content, media], function(err) {
+        if (err) return res.status(500).json({ error: err.message });
+        const postId = this.lastID;
+        db.get(`
+            SELECT posts.*, users.name, users.username, users.avatar, 0 as isLiked
+            FROM posts JOIN users ON posts.user_id = users.id WHERE posts.id = ?
+        `, [postId], (err, post) => {
+            res.json(post);
         });
+    });
 });
 
-app.post('/api/posts/:id/like', authenticateToken, (req, res) => {
+app.post('/api/posts/:id/like', verifyToken, (req, res) => {
     const postId = req.params.id;
-    const userId = req.user.id;
-
-    db.get(`SELECT * FROM likes WHERE userId = ? AND postId = ?`, [userId, postId], (err, row) => {
+    db.get(`SELECT * FROM likes WHERE user_id = ? AND post_id = ?`, [req.userId, postId], (err, row) => {
         if (row) {
-            db.run(`DELETE FROM likes WHERE userId = ? AND postId = ?`, [userId, postId], () => {
-                db.get(`SELECT COUNT(*) as count FROM likes WHERE postId = ?`, [postId], (err, countRow) => {
-                    res.json({ isLiked: 0, likesCount: countRow.count });
-                });
+            db.run(`DELETE FROM likes WHERE user_id = ? AND post_id = ?`, [req.userId, postId]);
+            db.run(`UPDATE posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?`, [postId], () => {
+                res.json({ liked: false });
             });
         } else {
-            db.run(`INSERT INTO likes (userId, postId) VALUES (?, ?)`, [userId, postId], () => {
-                db.get(`SELECT COUNT(*) as count FROM likes WHERE postId = ?`, [postId], (err, countRow) => {
-                    res.json({ isLiked: 1, likesCount: countRow.count });
-                });
+            db.run(`INSERT INTO likes (user_id, post_id) VALUES (?, ?)`, [req.userId, postId]);
+            db.run(`UPDATE posts SET likes_count = likes_count + 1 WHERE id = ?`, [postId], () => {
+                res.json({ liked: true });
             });
         }
     });
 });
 
-app.get('/api/posts/:id/comments', authenticateToken, (req, res) => {
+// --- COMMENTS ---
+app.get('/api/posts/:id/comments', verifyToken, (req, res) => {
     const postId = req.params.id;
-    db.all(`SELECT c.*, u.name as authorName, u.username as authorUsername FROM comments c JOIN users u ON c.userId = u.id WHERE c.postId = ? ORDER BY c.createdAt ASC`,
-        [postId], (err, rows) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json(rows);
-        });
-});
-
-app.post('/api/posts/:id/comments', authenticateToken, (req, res) => {
-    const postId = req.params.id;
-    const { content } = req.body;
-    db.run(`INSERT INTO comments (userId, postId, content) VALUES (?, ?, ?)`,
-        [req.user.id, postId, content], function(err) {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json({ success: true, commentId: this.lastID });
-        });
-});
-
-app.get('/api/users/suggested', authenticateToken, (req, res) => {
-    db.all(`SELECT id, name, username FROM users WHERE id != ? LIMIT 5`, [req.user.id], (err, rows) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(rows);
+    db.all(`
+        SELECT comments.*, users.name, users.username, users.avatar
+        FROM comments JOIN users ON comments.user_id = users.id
+        WHERE comments.post_id = ? ORDER BY comments.created_at ASC
+    `, [postId], (err, comments) => {
+        res.json(comments);
     });
 });
 
-app.get('/api/admin/stats', authenticateToken, (req, res) => {
-    if (!req.user.isAdmin) return res.status(403).json({ error: 'Access denied' });
-    db.get(`SELECT COUNT(*) as totalUsers FROM users`, (err, userRow) => {
-        db.get(`SELECT COUNT(*) as totalPosts FROM posts`, (err2, postRow) => {
-            res.json({ totalUsers: userRow.totalUsers, totalPosts: postRow.totalPosts });
+app.post('/api/posts/:id/comments', verifyToken, (req, res) => {
+    const postId = req.params.id;
+    const { text } = req.body;
+    if (!text) return res.status(400).json({ error: 'Comment cannot be empty' });
+
+    db.run(`INSERT INTO comments (post_id, user_id, text) VALUES (?, ?, ?)`, [postId, req.userId, text], function(err) {
+        if (err) return res.status(500).json({ error: err.message });
+        const commentId = this.lastID;
+        db.run(`UPDATE posts SET comments_count = comments_count + 1 WHERE id = ?`, [postId]);
+        db.get(`
+            SELECT comments.*, users.name, users.username, users.avatar
+            FROM comments JOIN users ON comments.user_id = users.id WHERE comments.id = ?
+        `, [commentId], (err, comment) => {
+            res.json(comment);
         });
+    });
+});
+
+// --- REELS ---
+app.get('/api/reels', verifyToken, (req, res) => {
+    db.all(`
+        SELECT reels.*, users.name, users.username, users.avatar
+        FROM reels JOIN users ON reels.user_id = users.id
+        ORDER BY reels.created_at DESC
+    `, [], (err, reels) => {
+        res.json(reels);
+    });
+});
+
+// --- MESSAGES ---
+app.get('/api/messages/users', verifyToken, (req, res) => {
+    db.all(`SELECT id, name, username, avatar FROM users WHERE id != ?`, [req.userId], (err, users) => {
+        res.json(users);
+    });
+});
+
+app.get('/api/messages/:userId', verifyToken, (req, res) => {
+    const otherId = req.params.userId;
+    db.all(`
+        SELECT * FROM messages 
+        WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
+        ORDER BY created_at ASC
+    `, [req.userId, otherId, otherId, req.userId], (err, messages) => {
+        res.json(messages);
+    });
+});
+
+app.post('/api/messages', verifyToken, (req, res) => {
+    const { receiver_id, text } = req.body;
+    if (!text) return res.status(400).json({ error: 'Message cannot be empty' });
+    db.run(`INSERT INTO messages (sender_id, receiver_id, text) VALUES (?, ?, ?)`, [req.userId, receiver_id, text], function(err) {
+        if (err) return res.status(500).json({ error: err.message });
+        db.get(`SELECT * FROM messages WHERE id = ?`, [this.lastID], (err, msg) => {
+            res.json(msg);
+        });
+    });
+});
+
+// --- SEARCH & SUGGESTIONS ---
+app.get('/api/users/suggested', verifyToken, (req, res) => {
+    db.all(`SELECT id, name, username, avatar, bio FROM users WHERE id != ? LIMIT 5`, [req.userId], (err, users) => {
+        res.json(users);
     });
 });
 
 app.listen(PORT, () => {
-    console.log(`SnapWave server running on port ${PORT}`);
+    console.log(`🚀 SnapWave server running on http://localhost:${PORT}`);
 });
