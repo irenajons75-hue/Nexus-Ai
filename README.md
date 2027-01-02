@@ -1,16 +1,19 @@
-# SnapWave 🌊
-> Ride the wave. Share your moment.
+# Easy Volt Pay
 
-SnapWave is a modern, full-stack social media application built with Node.js, Express, SQLite, and vanilla JavaScript with a gorgeous Tailwind-inspired dark theme.
+Full-stack VTU & Utility Payments app built with **Nexus AI Builder**, featuring Google Sign-Up/Sign-In.
 
-## Features
-- 🔐 **Authentication**: Secure JWT-based sign up & login with password hashing.
-- 📝 **Real Posts**: Create, like, comment on, and delete posts with image URLs or thoughts.
-- 💬 **Live Messaging**: Direct messaging system between real users.
-- 🎬 **Reels & Stories**: Short-form video reels and story viewing.
-- 🔔 **Notifications**: Real-time notifications for likes and interactions.
-- 🔍 **Search & Explore**: Discover users and content instantly.
+## Files
+- `index.html` — Frontend UI with Google OAuth Sign-In & API integration
+- `api/balance.js` — Vercel Serverless Function (`GET /api/balance`)
+- `api/airtime.js` — Vercel Serverless Function (`POST /api/airtime`)
+- `api/data.js` — Vercel Serverless Function (`POST /api/data`)
+- `vercel.json` — Vercel static & serverless routing config
+- `.env.example` — Required environment variable names
 
-## Quickstart
+## Environment Variables (Vercel)
+Set these in your Vercel project settings after deploying:
+- `VTU_API_KEY` — Your VTU provider API key
+- `VTU_BASE_URL` — Your VTU provider HTTPS base URL (e.g. `https://api.your-vtu-provider.com/v1`)
+- `WEBHOOK_SECRET` — Optional secret for verifying provider webhooks
 
-1. Install dependencies:
+> Note: `/api/*` serverless routes do not execute inside the mobile Preview iframe. They activate automatically once deployed to Vercel.
