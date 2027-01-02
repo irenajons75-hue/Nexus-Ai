@@ -7,7 +7,7 @@ SnapWave is a modern, high-performance, mobile-first social media web applicatio
 - **Authentication**: JWT-based Secure Login & Signup with hashed passwords.
 - **Home Feed**: Stories row, create wave posts (text & image), live like counters, and comment streams.
 - **Explore**: Discover trending posts and media grids.
-- **Reels**: Vertical immersive video experience placeholder.
+- **Reels**: Vertical immersive video experience.
 - **Messages & Notifications**: Real-time chat & activity alerts.
 - **Profile**: Cover banner, avatar, bio, and stats.
 - **Admin Dashboard**: Real-time platform statistics (Users & Posts).
