@@ -68,7 +68,6 @@ select:focus,input:focus{border-color:#38bdf8}
   <div id="authSection" class="auth-card" style="display:none;">
     <h2>Welcome to Easy Volt Pay</h2>
     <p>Sign in with your Google account to securely access your wallet, buy airtime, and manage data bundles.</p>
-    <!-- Google Sign-In Button Container with FedCM enabled for sandbox compatibility -->
     <div id="g_id_onload"
          data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
          data-callback="handleGoogleSignIn"
@@ -153,7 +152,6 @@ select:focus,input:focus{border-color:#38bdf8}
 </div>
 
 <script>
-// Global Google Sign-In callback
 function handleGoogleSignIn(response) {
   try {
     if (!response || !response.credential) {
@@ -173,9 +171,53 @@ function handleGoogleSignIn(response) {
     };
     localStorage.setItem('easy_volt_user', JSON.stringify(userSession));
     checkAuthStatus();
-    showBanner('ok', 'Successfully signed in as ' + userSession.name);
+    if(window.showBanner) window.showBanner('ok', 'Successfully signed in as ' + userSession.name);
   } catch(e) {
-    showBanner('err', 'Google sign-in processing failed.');
+    if(window.showBanner) window.showBanner('err', 'Google sign-in processing failed.');
+  }
+}
+
+function checkAuthStatus() {
+  var authSec = document.getElementById('authSection');
+  var mainApp = document.getElementById('mainApp');
+  var headerRight = document.getElementById('headerRight');
+  
+  var raw = localStorage.getItem('easy_volt_user');
+  if (raw) {
+    try {
+      var user = JSON.parse(raw);
+      if (authSec) authSec.style.display = 'none';
+      if (mainApp) mainApp.style.display = 'flex';
+      if (headerRight) {
+        headerRight.innerHTML = '';
+        var badge = document.createElement('div');
+        badge.className = 'user-badge';
+        var img = document.createElement('img');
+        img.src = user.picture;
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = user.name;
+        var logoutBtn = document.createElement('button');
+        logoutBtn.className = 'logout-btn';
+        logoutBtn.textContent = 'Logout';
+        logoutBtn.onclick = function() {
+          localStorage.removeItem('easy_volt_user');
+          checkAuthStatus();
+        };
+        badge.appendChild(img);
+        badge.appendChild(nameSpan);
+        badge.appendChild(logoutBtn);
+        headerRight.appendChild(badge);
+      }
+      return;
+    } catch(err) {
+      localStorage.removeItem('easy_volt_user');
+    }
+  }
+  
+  if (authSec) authSec.style.display = 'flex';
+  if (mainApp) mainApp.style.display = 'none';
+  if (headerRight) {
+    headerRight.innerHTML = '<span class="pill">/api works after Deploy</span>';
   }
 }
 
@@ -358,43 +400,19 @@ function handleGoogleSignIn(response) {
     }).finally(function(){if(btn) btn.disabled=false});
   };
 
-  function pickAirtimeNet(n){airtimeNet=n;renderNets('airtimeNets',airtimeNet,pickAirtimeNet);}
-  function pickDataNet(n){dataNet=n;renderNets('dataNets',dataNet,pickDataNet);}
+  function pickAirtimeNet(n){
+    airtimeNet=n;
+    renderNets('airtimeNets',airtimeNet,pickAirtimeNet);
+  }
+  function pickDataNet(n){
+    dataNet=n;
+    renderNets('dataNets',dataNet,pickDataNet);
+  }
+
   renderNets('airtimeNets',airtimeNet,pickAirtimeNet);
   renderNets('dataNets',dataNet,pickDataNet);
-  renderHistory();
   checkAuthStatus();
 })();
-
-function checkAuthStatus(){
-  var rawUser = localStorage.getItem('easy_volt_user');
-  var authSection = document.getElementById('authSection');
-  var mainApp = document.getElementById('mainApp');
-  var headerRight = document.getElementById('headerRight');
-
-  if(!authSection || !mainApp || !headerRight) return;
-
-  if(rawUser){
-    try {
-      var user = JSON.parse(rawUser);
-      authSection.style.display = 'none';
-      mainApp.style.display = 'flex';
-      headerRight.innerHTML = '<div class="user-badge"><img src="'+(user.picture || '')+'" alt="Avatar"><span>'+(user.name || 'User')+'</span></div><button type="button" class="logout-btn" onclick="signOut()">Sign Out</button>';
-      return;
-    } catch(e){}
-  }
-  authSection.style.display = 'flex';
-  mainApp.style.display = 'none';
-  headerRight.innerHTML = '<span class="pill">/api works after Deploy</span>';
-}
-
-function signOut(){
-  localStorage.removeItem('easy_volt_user');
-  checkAuthStatus();
-  if(typeof window.showBanner === 'function'){
-    window.showBanner('ok', 'Signed out successfully.');
-  }
-}
 </script>
 </body>
 </html>
