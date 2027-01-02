@@ -1,684 +1,375 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Easy Volt Pay - Fintech Wallet & VTU</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Volt Pay</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#081226,#0f172a 55%,#0b1f2e);color:#f8fafc;min-height:100vh;padding:16px}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#appHeading{font-size:22px;font-weight:800;color:#38bdf8;letter-spacing:-0.3px}
+.header-right{display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.35);white-space:nowrap}
+.user-badge{display:flex;align-items:center;gap:8px;background:#111c33;border:1px solid #334155;padding:4px 10px 4px 4px;border-radius:999px}
+.user-badge img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.user-badge span{font-size:12px;font-weight:600;color:#e2e8f0;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{background:transparent;border:0;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;padding:2px 4px}
+.auth-card{background:#111c33;border:1px solid #1e293b;border-radius:18px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.auth-card h2{font-size:18px;color:#f8fafc;font-weight:700}
+.auth-card p{font-size:13px;color:#94a3b8;line-height:1.4}
+.wallet{background:linear-gradient(135deg,#0284c7,#10b981);border-radius:20px;padding:18px;box-shadow:0 12px 30px rgba(6,182,212,0.22);display:flex;flex-direction:column;gap:8px}
+.wallet-label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.88)}
+.wallet-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#balanceVal{font-size:28px;font-weight:800;color:#fff}
+.refresh-btn{border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.16);color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.banner{display:none;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45;font-weight:600}
+.banner.err{display:block;background:rgba(127,29,29,0.72);color:#fecaca;border:1px solid #f87171}
+.banner.ok{display:block;background:rgba(6,78,59,0.72);color:#a7f3d0;border:1px solid #34d399}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#111c33;padding:6px;border-radius:14px;border:1px solid #1e293b}
+.tab{border:0;border-radius:10px;padding:10px;font-size:13px;font-weight:700;background:transparent;color:#94a3b8;cursor:pointer}
+.tab.active{background:#0ea5e9;color:#082f49}
+.card{background:#111c33;border:1px solid #1e293b;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.card h2{font-size:15px;font-weight:700;color:#e2e8f0}
+label{font-size:12px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px}
+select,input{width:100%;background:#0b1224;border:1px solid #334155;color:#f8fafc;border-radius:11px;padding:11px 12px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:#38bdf8}
+.nets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.net{border:1px solid #334155;background:#0b1224;color:#cbd5e1;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.net.active{background:#22d3ee;border-color:#22d3ee;color:#082f49}
+.primary{border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#06b6d4,#10b981);color:#042f2e;font-size:14px;font-weight:800;cursor:pointer}
+.primary:disabled{opacity:.6;cursor:wait}
+.note{font-size:11px;color:#94a3b8;line-height:1.4}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx{background:#0b1224;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.tx .meta{color:#94a3b8;font-size:11px;margin-top:2px}
+.tx .amt{font-weight:800;color:#fbbf24}
+.empty{color:#64748b;font-size:12px;text-align:center;padding:12px 0}
+#mainApp{display:flex;flex-direction:column;gap:14px}
+</style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="appHeading">⚡ Easy Volt Pay</h1>
+      <p class="note">Instant Airtime, Data &amp; Utility Payments</p>
+    </div>
+    <div class="header-right" id="headerRight">
+      <span class="pill">/api works after Deploy</span>
+    </div>
+  </header>
 
-    <!-- Top Navigation -->
-    <header class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50 px-4 lg:px-8 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                <i class="fa-solid fa-bolt text-slate-950 text-xl font-black"></i>
-            </div>
-            <div>
-                <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">Easy Volt Pay</h1>
-                <p class="text-xs text-slate-400 font-medium">Nigeria Fintech & VTU Suite</p>
-            </div>
-        </div>
-        
-        <div class="flex items-center gap-3">
-            <button onclick="app.toggleRole()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition flex items-center gap-2 border border-slate-600">
-                <i class="fa-solid fa-rotate text-emerald-400"></i>
-                <span>Switch to: <strong id="currentRoleText" class="text-emerald-300">Admin Mode</strong></span>
-            </button>
-            <div class="h-6 w-[1px] bg-slate-700"></div>
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-sm border border-emerald-500/30">
-                    AD
-                </div>
-            </div>
-        </div>
-    </header>
+  <div id="statusBanner" class="banner" role="alert"></div>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-[1280px] w-full mx-auto p-4 lg:p-6 flex flex-col gap-6">
+  <!-- AUTH SECTION -->
+  <div id="authSection" class="auth-card" style="display:none;">
+    <h2>Welcome to Easy Volt Pay</h2>
+    <p>Sign in with your Google account to securely access your wallet, buy airtime, and manage data bundles.</p>
+    <!-- Google Sign-In Button Container -->
+    <div id="g_id_onload"
+         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+         data-callback="handleGoogleSignIn"
+         data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin"
+         data-type="standard"
+         data-shape="pill"
+         data-theme="filled_blue"
+         data-text="sign_in_with"
+         data-size="large"
+         data-logo_alignment="left">
+    </div>
+    <p class="note">Secure Google OAuth authentication.</p>
+  </div>
 
-        <!-- Role Banner / Status -->
-        <div class="bg-gradient-to-r from-slate-800 to-slate-800/60 border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
-            <div class="flex items-center gap-3">
-                <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
-                    <i id="roleBannerIcon" class="fa-solid fa-user-shield text-xl"></i>
-                </div>
-                <div>
-                    <h2 id="roleBannerTitle" class="text-base font-bold text-white">Admin Dashboard & Feature Control Center</h2>
-                    <p id="roleBannerDesc" class="text-xs text-slate-400">Phase A1 & U1 Active: Managing system core, payment gateways, and feature states.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 w-full md:w-auto">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live System
-                </span>
-                <span class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-xs font-bold border border-slate-600">
-                    PostgreSQL DB Mocked
-                </span>
-            </div>
-        </div>
+  <!-- MAIN APP SECTION -->
+  <div id="mainApp" style="display:none;">
+    <section class="wallet">
+      <div class="wallet-label">Wallet Balance (live via /api/balance)</div>
+      <div class="wallet-row">
+        <div id="balanceVal">—</div>
+        <button type="button" class="refresh-btn" id="refreshBalance">Refresh</button>
+      </div>
+      <div class="wallet-label" id="walletStatus">Tap Refresh after deploying to Vercel with VTU keys.</div>
+    </section>
 
-        <!-- KPIs Row (4 items) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between hover:border-emerald-500/50 transition">
-                <div class="flex items-center justify-between text-slate-400 mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider">Total Wallet Volume</span>
-                    <i class="fa-solid fa-wallet text-emerald-400 bg-emerald-500/10 p-2 rounded-xl"></i>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl font-black text-white">₦14,892,450</span>
-                    <span class="text-xs text-emerald-400 font-bold">+18.2%</span>
-                </div>
-                <span class="text-[10px] text-slate-400 mt-1">Updated just now</span>
-            </div>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabAirtime">Buy Airtime</button>
+      <button type="button" class="tab" id="tabData">Buy Data</button>
+    </div>
 
-            <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between hover:border-emerald-500/50 transition">
-                <div class="flex items-center justify-between text-slate-400 mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider">Active Users</span>
-                    <i class="fa-solid fa-users text-teal-400 bg-teal-500/10 p-2 rounded-xl"></i>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl font-black text-white">4,281</span>
-                    <span class="text-xs text-teal-400 font-bold">+245 today</span>
-                </div>
-                <span class="text-[10px] text-slate-400 mt-1">98.4% KYC Verified</span>
-            </div>
+    <form class="card" id="airtimeForm">
+      <h2>Airtime Top-Up</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="airtimeNets"></div>
+      </div>
+      <div>
+        <label for="airtimePhone">Phone Number</label>
+        <input id="airtimePhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="airtimeAmount">Amount (NGN)</label>
+        <input id="airtimeAmount" type="number" min="50" step="50" value="500" required />
+      </div>
+      <button type="submit" class="primary" id="airtimeBtn">Send Airtime Request</button>
+      <p class="note">Calls POST /api/airtime. Secret keys stay strictly on Vercel server.</p>
+    </form>
 
-            <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between hover:border-emerald-500/50 transition">
-                <div class="flex items-center justify-between text-slate-400 mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider">Active Gateways</span>
-                    <i class="fa-solid fa-credit-card text-sky-400 bg-sky-500/10 p-2 rounded-xl"></i>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span id="activeGatewayCount" class="text-2xl font-black text-white">Paystack</span>
-                    <span id="gatewayModeBadge" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-bold">Test Mode</span>
-                </div>
-                <span class="text-[10px] text-slate-400 mt-1">Auto-fallback enabled</span>
-            </div>
+    <form class="card" id="dataForm" style="display:none">
+      <h2>Data Bundle</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="dataNets"></div>
+      </div>
+      <div>
+        <label for="dataPhone">Phone Number</label>
+        <input id="dataPhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="dataPlan">Data Plan</label>
+        <select id="dataPlan">
+          <option value="1GB-30D">1GB • 30 Days</option>
+          <option value="2GB-30D">2GB • 30 Days</option>
+          <option value="5GB-30D">5GB • 30 Days</option>
+          <option value="10GB-30D">10GB • 30 Days</option>
+        </select>
+      </div>
+      <button type="submit" class="primary" id="dataBtn">Send Data Request</button>
+      <p class="note">Calls POST /api/data. Requires VTU_API_KEY &amp; VTU_BASE_URL after Deploy.</p>
+    </form>
 
-            <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between hover:border-emerald-500/50 transition">
-                <div class="flex items-center justify-between text-slate-400 mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider">Active Features</span>
-                    <i class="fa-solid fa-puzzle-piece text-purple-400 bg-purple-500/10 p-2 rounded-xl"></i>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span id="totalActiveFeatures" class="text-2xl font-black text-white">60 / 60</span>
-                    <span class="text-xs text-purple-400 font-bold">Phase 1</span>
-                </div>
-                <span class="text-[10px] text-slate-400 mt-1">Synced with DB</span>
-            </div>
-        </div>
+    <section class="card">
+      <h2>Recent Requests</h2>
+      <div class="tx-list" id="txList">
+        <div class="empty">No live API requests sent yet.</div>
+      </div>
+    </section>
+  </div>
+</div>
 
-        <!-- Main Layout (70/30 on desktop, 1 col on mobile) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Left Column (70% -> col-span-8) -->
-            <div class="lg:col-span-8 flex flex-col gap-6">
-                
-                <!-- Tab Navigation Bar -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar border-b border-slate-700/80">
-                    <button onclick="app.switchTab('features')" id="tabBtn-features" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 whitespace-nowrap">
-                        <i class="fa-solid fa-layer-group"></i> Feature Store & Cards
-                    </button>
-                    <button onclick="app.switchTab('payment')" id="tabBtn-payment" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap border border-slate-700">
-                        <i class="fa-solid fa-money-bill-transfer"></i> Payment Switcher
-                    </button>
-                    <button onclick="app.switchTab('apis')" id="tabBtn-apis" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap border border-slate-700">
-                        <i class="fa-solid fa-key"></i> API Key Manager
-                    </button>
-                    <button onclick="app.switchTab('adder')" id="tabBtn-adder" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap border border-slate-700">
-                        <i class="fa-solid fa-plus-circle"></i> Feature Adder (500 Cat)
-                    </button>
-                </div>
+<script>
+// Global Google Sign-In callback
+function handleGoogleSignIn(response) {
+  try {
+    var base64Url = response.credential.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    var profile = JSON.parse(jsonPayload);
+    
+    var userSession = {
+      name: profile.name,
+      email: profile.email,
+      picture: profile.picture
+    };
+    localStorage.setItem('easy_volt_user', JSON.stringify(userSession));
+    checkAuthStatus();
+    showBanner('ok', 'Successfully signed in as ' + profile.name);
+  } catch(e) {
+    showBanner('err', 'Google sign-in processing failed.');
+  }
+}
 
-                <!-- Tab Content: Features (FeatureCard Component) -->
-                <div id="tabContent-features" class="flex flex-col gap-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-cubes text-emerald-400"></i> Phase U1 & A1 Features (DB Stored)
-                        </h3>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="featureSearch" oninput="app.filterFeatures(this.value)" placeholder="Search features..." class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500 w-48">
-                        </div>
-                    </div>
+(function(){
+  var NETWORKS=['MTN','Airtel','Glo','9mobile'];
+  var airtimeNet='MTN', dataNet='MTN', history=[];
 
-                    <!-- Feature Cards Container (Grid) -->
-                    <div id="featureCardGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Rendered via JS -->
-                    </div>
-                </div>
+  function showBanner(kind,msg){
+    var b=document.getElementById('statusBanner');
+    b.className='banner '+kind;
+    b.textContent=msg;
+  }
+  window.showBanner = showBanner;
 
-                <!-- Tab Content: Payment Switcher -->
-                <div id="tabContent-payment" class="hidden flex flex-col gap-4">
-                    <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
-                        <div class="flex items-center justify-between border-b border-slate-700 pb-4">
-                            <div>
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-shield-halved text-emerald-400"></i> Payment Gateway Switcher
-                                </h3>
-                                <p class="text-xs text-slate-400">Toggle active gateway and mode (Live/Test). Every transaction automatically logs the provider used.</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-slate-400">Mode:</span>
-                                <button onclick="app.toggleMode()" id="modeToggleBtn" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">Test Mode</button>
-                            </div>
-                        </div>
+  function renderNets(containerId,active,onPick){
+    var el=document.getElementById(containerId);
+    el.textContent='';
+    NETWORKS.forEach(function(n){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='net'+(n===active?' active':'');
+      b.textContent=n;
+      b.onclick=function(){onPick(n)};
+      el.appendChild(b);
+    });
+  }
 
-                        <!-- Provider Cards Selection -->
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <!-- Paystack -->
-                            <div onclick="app.selectGateway('paystack')" id="gw-paystack" class="p-4 rounded-xl border border-emerald-500 bg-emerald-500/10 cursor-pointer transition flex flex-col justify-between gap-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-bold text-sm text-white">Paystack</span>
-                                    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-                                </div>
-                                <p class="text-xs text-slate-300">Cards, USSD, Bank Transfer, Apple Pay.</p>
-                                <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Active Provider</span>
-                            </div>
+  function renderHistory(){
+    var el=document.getElementById('txList');
+    el.textContent='';
+    if(!history.length){
+      var empty=document.createElement('div');
+      empty.className='empty';
+      empty.textContent='No live API requests sent yet.';
+      el.appendChild(empty);
+      return;
+    }
+    history.slice(0,8).forEach(function(item){
+      var row=document.createElement('div');
+      row.className='tx';
+      var left=document.createElement('div');
+      var title=document.createElement('strong');
+      title.textContent=item.title;
+      var meta=document.createElement('div');
+      meta.className='meta';
+      meta.textContent=item.meta;
+      left.appendChild(title);
+      left.appendChild(meta);
+      var amt=document.createElement('span');
+      amt.className='amt';
+      amt.textContent=item.status;
+      row.appendChild(left);
+      row.appendChild(amt);
+      el.appendChild(row);
+    });
+  }
 
-                            <!-- Flutterwave -->
-                            <div onclick="app.selectGateway('flutterwave')" id="gw-flutterwave" class="p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-600 cursor-pointer transition flex flex-col justify-between gap-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-bold text-sm text-slate-300">Flutterwave</span>
-                                    <i class="fa-regular fa-circle text-slate-500 text-lg"></i>
-                                </div>
-                                <p class="text-xs text-slate-400">Global cards, Barter, Mobile Money.</p>
-                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Standby</span>
-                            </div>
+  function addHistory(title,meta,status){
+    history.unshift({title:title,meta:meta,status:status});
+    renderHistory();
+  }
 
-                            <!-- Manual Transfer -->
-                            <div onclick="app.selectGateway('manual')" id="gw-manual" class="p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-600 cursor-pointer transition flex flex-col justify-between gap-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-bold text-sm text-slate-300">Manual Transfer</span>
-                                    <i class="fa-regular fa-circle text-slate-500 text-lg"></i>
-                                </div>
-                                <p class="text-xs text-slate-400">Direct Bank Deposit + Receipt Upload.</p>
-                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Standby</span>
-                            </div>
-                        </div>
+  function parseError(data,status){
+    if(data&&data.error) return data.error;
+    return 'Backend /api unavailable in Preview (HTTP '+(status||0)+'). Deploy to Vercel and set VTU_API_KEY + VTU_BASE_URL in Environment Variables.';
+  }
 
-                        <!-- Gateway Configuration Form -->
-                        <div class="flex flex-col gap-4 bg-slate-900/50 p-4 rounded-xl border border-slate-700/80">
-                            <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Configure <span id="activeGatewayName" class="text-emerald-400">Paystack</span> Credentials</h4>
-                            
-                            <div id="configFieldsPaystack" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="flex flex-col gap-1.5">
-                                    <label class="text-xs text-slate-400 font-semibold">Public Key</label>
-                                    <input type="text" value="pk_test_9832749823749823749" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                                </div>
-                                <div class="flex flex-col gap-1.5">
-                                    <label class="text-xs text-slate-400 font-semibold">Secret Key</label>
-                                    <input type="password" value="sk_test_9832749823749823749" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                                </div>
-                                <div class="md:col-span-2 flex flex-col gap-1.5">
-                                    <label class="text-xs text-slate-400 font-semibold">Webhook URL</label>
-                                    <input type="text" readonly value="https://api.easyvoltpay.ng/v1/webhooks/paystack" class="px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-emerald-400 font-mono">
-                                </div>
-                            </div>
+  function refreshBalance(){
+    var ws=document.getElementById('walletStatus');
+    ws.textContent='Checking /api/balance...';
+    fetch('/api/balance').then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var msg=parseError(data,res.status);
+          ws.textContent='Backend setup required';
+          showBanner('err',msg);
+          return;
+        }
+        var bal=(data.currency||'NGN')+' '+String(data.balance);
+        document.getElementById('balanceVal').textContent=bal;
+        ws.textContent='Synced from Vercel /api/balance';
+        showBanner('ok','Balance updated from live backend.');
+      });
+    }).catch(function(){
+      ws.textContent='Preview mode — /api runs after Deploy';
+      showBanner('err','/api/balance cannot run inside Preview iframe. Deploy to Vercel and add VTU_API_KEY & VTU_BASE_URL.');
+    });
+  }
 
-                            <div class="flex justify-end mt-2">
-                                <button onclick="app.saveGatewayConfig()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-lg transition shadow-lg shadow-emerald-500/20">
-                                    Save Gateway Settings
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  function setTab(mode){
+    var isAir=mode==='airtime';
+    document.getElementById('tabAirtime').className='tab'+(isAir?' active':'');
+    document.getElementById('tabData').className='tab'+(!isAir?' active':'');
+    document.getElementById('airtimeForm').style.display=isAir?'flex':'none';
+    document.getElementById('dataForm').style.display=isAir?'none':'flex';
+  }
 
-                <!-- Tab Content: API Key Manager -->
-                <div id="tabContent-apis" class="hidden flex flex-col gap-4">
-                    <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
-                        <div class="flex items-center justify-between border-b border-slate-700 pb-4">
-                            <div>
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-network-wired text-emerald-400"></i> API Key Manager & Auto-Fallback
-                                </h3>
-                                <p class="text-xs text-slate-400">Manage endpoints and keys for VTU, Cable, Electricity, etc. If API 1 fails, auto-fallback kicks in.</p>
-                            </div>
-                            <button onclick="app.openNewApiModal()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-lg transition flex items-center gap-2">
-                                <i class="fa-solid fa-plus"></i> Add API Provider
-                            </button>
-                        </div>
+  document.getElementById('tabAirtime').onclick=function(){setTab('airtime')};
+  document.getElementById('tabData').onclick=function(){setTab('data')};
+  document.getElementById('refreshBalance').onclick=refreshBalance;
 
-                        <!-- API Providers List Table -->
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-900/60 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-700">
-                                    <tr>
-                                        <th class="p-3">Provider Name</th>
-                                        <th class="p-3">Base URL</th>
-                                        <th class="p-3">Status</th>
-                                        <th class="p-3">Fallback Priority</th>
-                                        <th class="p-3 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="apiTableBody" class="divide-y divide-slate-700/50">
-                                    <!-- Rendered via JS -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+  document.getElementById('airtimeForm').onsubmit=function(e){
+    e.preventDefault();
+    var phone=document.getElementById('airtimePhone').value.trim();
+    var amount=Number(document.getElementById('airtimeAmount').value||0);
+    if(phone.length<10||amount<50){
+      showBanner('err','Enter a valid phone number and amount of at least 50.');
+      return;
+    }
+    var btn=document.getElementById('airtimeBtn');
+    btn.disabled=true;
+    fetch('/api/airtime',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({network:airtimeNet,phone:phone,amount:amount})
+    }).then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var err=parseError(data,res.status);
+          showBanner('err',err);
+          addHistory(airtimeNet+' Airtime • '+amount,phone,'Setup needed');
+        }else{
+          showBanner('ok',data.message||'Airtime request submitted.');
+          addHistory(airtimeNet+' Airtime • '+amount,phone,data.status||'Submitted');
+        }
+      });
+    }).catch(function(){
+      showBanner('err','/api/airtime works after Deploy. Push to Nexus-Ai & Vercel and set VTU_API_KEY + VTU_BASE_URL.');
+      addHistory(airtimeNet+' Airtime • '+amount,phone,'Needs Deploy');
+    }).finally(function(){btn.disabled=false});
+  };
 
-                <!-- Tab Content: Feature Adder (500 Categories) -->
-                <div id="tabContent-adder" class="hidden flex flex-col gap-4">
-                    <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
-                        <div class="border-b border-slate-700 pb-4">
-                            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-circle-plus text-emerald-400"></i> Feature Adder (500 Categories Engine)
-                            </h3>
-                            <p class="text-xs text-slate-400">Instantly inject new features into user or admin menus across Payments, VTU, Bills, Finance, Commerce, Lifestyle, and Admin categories.</p>
-                        </div>
+  document.getElementById('dataForm').onsubmit=function(e){
+    e.preventDefault();
+    var phone=document.getElementById('dataPhone').value.trim();
+    var planCode=document.getElementById('dataPlan').value;
+    if(phone.length<10){
+      showBanner('err','Enter a valid phone number.');
+      return;
+    }
+    var btn=document.getElementById('dataBtn');
+    btn.disabled=true;
+    fetch('/api/data',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({network:dataNet,phone:phone,planCode:planCode})
+    }).then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var err=parseError(data,res.status);
+          showBanner('err',err);
+          addHistory(dataNet+' Data • '+planCode,phone,'Setup needed');
+        }else{
+          showBanner('ok',data.message||'Data request submitted.');
+          addHistory(dataNet+' Data • '+planCode,phone,data.status||'Submitted');
+        }
+      });
+    }).catch(function(){
+      showBanner('err','/api/data works after Deploy. Push to Nexus-Ai & Vercel and set VTU_API_KEY + VTU_BASE_URL.');
+      addHistory(dataNet+' Data • '+planCode,phone,'Needs Deploy');
+    }).finally(function(){btn.disabled=false});
+  };
 
-                        <form onsubmit="app.addNewFeature(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="flex flex-col gap-1.5">
-                                <label class="text-xs text-slate-400 font-semibold">Feature Name</label>
-                                <input type="text" id="addFeatureName" required placeholder="e.g. Target Savings Pro" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            </div>
+  function pickAirtimeNet(n){airtimeNet=n;renderNets('airtimeNets',airtimeNet,pickAirtimeNet);}
+  function pickDataNet(n){dataNet=n;renderNets('dataNets',dataNet,pickDataNet);}
+  renderNets('airtimeNets',airtimeNet,pickAirtimeNet);
+  renderNets('dataNets',dataNet,pickDataNet);
+  renderHistory();
+})();
 
-                            <div class="flex flex-col gap-1.5">
-                                <label class="text-xs text-slate-400 font-semibold">Category (from 500)</label>
-                                <select id="addFeatureCategory" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                                    <optgroup label="Payments (1-50)">
-                                        <option value="Payments">Deposit / Withdraw / Transfer</option>
-                                    </optgroup>
-                                    <optgroup label="VTU (51-120)">
-                                        <option value="VTU">Airtime / Data / Cable / Electricity</option>
-                                    </optgroup>
-                                    <optgroup label="Bills (121-180)">
-                                        <option value="Bills">Betting / Flights / Gift Cards</option>
-                                    </optgroup>
-                                    <optgroup label="Finance (181-260)">
-                                        <option value="Finance">Loans / Investments / Crypto</option>
-                                    </optgroup>
-                                    <optgroup label="Commerce (261-340)">
-                                        <option value="Commerce">E-commerce / Marketplace / Pharmacy</option>
-                                    </optgroup>
-                                    <optgroup label="Lifestyle (341-420)">
-                                        <option value="Lifestyle">Transport / Ride / Hotel / Events</option>
-                                    </optgroup>
-                                    <optgroup label="Admin (421-500)">
-                                        <option value="Admin">Users / KYC / Reports / Audit</option>
-                                    </optgroup>
-                                </select>
-                            </div>
+function checkAuthStatus(){
+  var rawUser = localStorage.getItem('easy_volt_user');
+  var authSection = document.getElementById('authSection');
+  var mainApp = document.getElementById('mainApp');
+  var headerRight = document.getElementById('headerRight');
 
-                            <div class="flex flex-col gap-1.5">
-                                <label class="text-xs text-slate-400 font-semibold">FontAwesome Icon Class</label>
-                                <input type="text" id="addFeatureIcon" value="fa-solid fa-star" placeholder="fa-solid fa-wallet" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            </div>
+  if(rawUser){
+    try {
+      var user = JSON.parse(rawUser);
+      authSection.style.display = 'none';
+      mainApp.style.display = 'flex';
+      headerRight.innerHTML = '<div class="user-badge"><img src="'+user.picture+'" alt="Avatar"><span>'+user.name+'</span></div><button type="button" class="logout-btn" onclick="signOut()">Sign Out</button>';
+      return;
+    } catch(e){}
+  }
+  authSection.style.display = 'flex';
+  mainApp.style.display = 'none';
+  headerRight.innerHTML = '<span class="pill">/api works after Deploy</span>';
+}
 
-                            <div class="flex flex-col gap-1.5">
-                                <label class="text-xs text-slate-400 font-semibold">Commission %</label>
-                                <input type="number" step="0.1" id="addFeatureCommission" value="1.5" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            </div>
+function signOut(){
+  localStorage.removeItem('easy_volt_user');
+  checkAuthStatus();
+  showBanner('ok', 'Signed out successfully.');
+}
 
-                            <div class="md:col-span-2 flex flex-col gap-1.5">
-                                <label class="text-xs text-slate-400 font-semibold">Description</label>
-                                <textarea id="addFeatureDesc" rows="2" placeholder="Brief description of feature functionality..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
-                            </div>
-
-                            <div class="md:col-span-2 flex items-center justify-between pt-2 border-t border-slate-700">
-                                <div class="flex items-center gap-4">
-                                    <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                                        <input type="checkbox" id="addFeatureUser" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0"> Enable for User
-                                    </label>
-                                    <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                                        <input type="checkbox" id="addFeatureAdmin" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0"> Enable for Admin
-                                    </label>
-                                </div>
-                                <button type="submit" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
-                                    <i class="fa-solid fa-plus"></i> Inject Feature into DB
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Right Column (30% -> col-span-4) -->
-            <div class="lg:col-span-4 flex flex-col gap-6">
-                
-                <!-- AdminSection Component: Quick System Health & DB State -->
-                <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
-                    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                            <i class="fa-solid fa-server text-emerald-400"></i> Database & Table States
-                        </h4>
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-bold border border-emerald-500/20">Postgres Active</span>
-                    </div>
-
-                    <div class="flex flex-col gap-3 text-xs">
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50">
-                            <span class="text-slate-400 font-medium">user_features</span>
-                            <span class="font-bold text-emerald-400 font-mono" id="dbCountUser">30 Records</span>
-                        </div>
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50">
-                            <span class="text-slate-400 font-medium">admin_features</span>
-                            <span class="font-bold text-teal-400 font-mono" id="dbCountAdmin">30 Records</span>
-                        </div>
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50">
-                            <span class="text-slate-400 font-medium">feature_adder</span>
-                            <span class="font-bold text-purple-400 font-mono" id="dbCountAdder">0 Custom</span>
-                        </div>
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50">
-                            <span class="text-slate-400 font-medium">transaction_logs</span>
-                            <span class="font-bold text-sky-400 font-mono">1,492 Logged</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- AdminSection Component: Recent Transaction Logs with Provider Tag -->
-                <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
-                    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                            <i class="fa-solid fa-receipt text-emerald-400"></i> Provider Audit Log
-                        </h4>
-                        <span class="text-[10px] text-slate-400">Real-time</span>
-                    </div>
-
-                    <div class="flex flex-col gap-2.5 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
-                        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/50 flex flex-col gap-1">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-white">Airtime VTU (MTN)</span>
-                                <span class="text-emerald-400 font-bold">₦2,000</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                <span>Ref: EVT-9823478</span>
-                                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">Paystack</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/50 flex flex-col gap-1">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-white">Wallet Deposit</span>
-                                <span class="text-emerald-400 font-bold">₦50,000</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                <span>Ref: EVT-9823477</span>
-                                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">Paystack</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/50 flex flex-col gap-1">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-white">Electricity Bill (IKEDC)</span>
-                                <span class="text-emerald-400 font-bold">₦15,400</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                <span>Ref: EVT-9823476</span>
-                                <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">Flutterwave</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-slate-800/40 border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500">
-        Easy Volt Pay Nigeria &copy; 2025. Phase U1 + A1 Complete. Powered by Robust Fintech Engine.
-    </footer>
-
-    <!-- Application Script -->
-    <script>
-        const app = {
-            currentRole: 'admin', // admin or user
-            activeTab: 'features',
-            activeGateway: 'paystack',
-            isTestMode: true,
-            
-            // Initial Seed Features for Phase U1 (30) & A1 (50)
-            features: [
-                // Phase U1 Features
-                { id: 'u1_1', name: 'Signup', category: 'Authentication', icon: 'fa-solid fa-user-plus', desc: 'New user registration with email & phone.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_2', name: 'Login', category: 'Authentication', icon: 'fa-solid fa-right-to-bracket', desc: 'Secure token-based authentication.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_3', name: 'Logout', category: 'Authentication', icon: 'fa-solid fa-right-from-bracket', desc: 'Terminate active session securely.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_4', name: 'Forgot Password', category: 'Authentication', icon: 'fa-solid fa-key', desc: 'OTP recovery for lost passwords.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_5', name: 'Create PIN', category: 'Security', icon: 'fa-solid fa-lock', desc: '4-digit transaction authorization PIN.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_6', name: 'Fingerprint / Face ID', category: 'Security', icon: 'fa-solid fa-fingerprint', desc: 'Biometric quick login.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_7', name: '2FA Authentication', category: 'Security', icon: 'fa-solid fa-shield-cat', desc: 'Google Authenticator or SMS 2FA.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_8', name: 'NIN & BVN Verification', category: 'KYC', icon: 'fa-solid fa-id-card', desc: 'Instant NIMC & BVN validation via API.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_9', name: 'User Profile & Avatar', category: 'Account', icon: 'fa-solid fa-user-gear', desc: 'Manage personal details and profile photo.', status: true, type: 'user', commission: '0.0' },
-                { id: 'u1_10', name: 'Notification Preferences', category: 'Settings', icon: 'fa-solid fa-bell', desc: 'Push, SMS, and Email alerts config.', status: true, type: 'user', commission: '0.0' },
-
-                // Phase A1 Features
-                { id: 'a1_1', name: 'Admin Dashboard KPIs', category: 'Admin', icon: 'fa-solid fa-chart-pie', desc: 'Real-time volume, users, and success metrics.', status: true, type: 'admin', commission: '1.5' },
-                { id: 'a1_2', name: 'Users List & Control', category: 'Admin', icon: 'fa-solid fa-users-gear', desc: 'View, block, unblock, and inspect users.', status: true, type: 'admin', commission: '1.5' },
-                { id: 'a1_3', name: 'KYC Approval Queue', category: 'Admin', icon: 'fa-solid fa-file-shield', desc: 'Review and approve submitted NIN/BVN docs.', status: true, type: 'admin', commission: '1.5' },
-                { id: 'a1_4', name: 'Deposits Management', category: 'Admin', icon: 'fa-solid fa-money-bill-wave', desc: 'Monitor manual and automated funding.', status: true, type: 'admin', commission: '1.5' },
-                { id: 'a1_5', name: 'Payment Gateway Switcher', category: 'Settings', icon: 'fa-solid fa-sliders', desc: 'Toggle Paystack, Flutterwave, and Manual modes.', status: true, type: 'admin', commission: '2.0' },
-                { id: 'a1_6', name: 'API Key Manager', category: 'Settings', icon: 'fa-solid fa-key', desc: 'Manage VTU and payment endpoints with fallback.', status: true, type: 'admin', commission: '2.0' },
-                { id: 'a1_7', name: 'Feature Adder Engine', category: 'Settings', icon: 'fa-solid fa-puzzle-piece', desc: 'Inject features across 500 categories dynamically.', status: true, type: 'admin', commission: '2.5' },
-                { id: 'a1_8', name: 'Staff Roles & Permissions', category: 'Admin', icon: 'fa-solid fa-user-shield', desc: 'Granular RBAC for support and admin staff.', status: true, type: 'admin', commission: '1.0' },
-                { id: 'a1_9', name: 'System Audit Logs', category: 'Admin', icon: 'fa-solid fa-clipboard-list', desc: 'Immutable activity log of all admin actions.', status: true, type: 'admin', commission: '1.0' },
-                { id: 'a1_10', name: 'Maintenance Mode & Backup', category: 'Admin', icon: 'fa-solid fa-database', desc: 'Emergency lockdown and database backups.', status: true, type: 'admin', commission: '1.0' }
-            ],
-
-            apiProviders: [
-                { id: 1, name: 'MTN/Airtel VTU Direct API', url: 'https://api.vtu-gateway1.ng/v1', key: 'live_vtu_sec_982347', status: 'Active', priority: 1 },
-                { id: 2, name: 'Backup VTU Hub (Subexpress)', url: 'https://api.subexpress.ng/v2', key: 'live_vtu_sec_548291', status: 'Active', priority: 2 },
-                { id: 3, name: 'Electricity DisCo Direct', url: 'https://api.disco-hub.ng/v1', key: 'live_disco_sec_118273', status: 'Active', priority: 1 }
-            ],
-
-            init() {
-                this.renderFeatures();
-                this.renderApiTable();
-                this.updateCounts();
-            },
-
-            toggleRole() {
-                this.currentRole = this.currentRole === 'admin' ? 'user' : 'admin';
-                document.getElementById('currentRoleText').textContent = this.currentRole === 'admin' ? 'Admin Mode' : 'User Mode';
-                document.getElementById('roleBannerTitle').textContent = this.currentRole === 'admin' ? 'Admin Dashboard & Feature Control Center' : 'User Wallet & VTU Dashboard';
-                document.getElementById('roleBannerDesc').textContent = this.currentRole === 'admin' ? 'Phase A1 & U1 Active: Managing system core, payment gateways, and feature states.' : 'Phase U1 Active: Your personal fintech wallet and VTU hub.';
-                document.getElementById('roleBannerIcon').className = this.currentRole === 'admin' ? 'fa-solid fa-user-shield text-xl' : 'fa-solid fa-wallet text-xl';
-                this.renderFeatures();
-            },
-
-            switchTab(tab) {
-                this.activeTab = tab;
-                ['features', 'payment', 'apis', 'adder'].forEach(t => {
-                    const el = document.getElementById(`tabContent-${t}`);
-                    const btn = document.getElementById(`tabBtn-${t}`);
-                    if (t === tab) {
-                        el.classList.remove('hidden');
-                        btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 whitespace-nowrap";
-                    } else {
-                        el.classList.add('hidden');
-                        btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap border border-slate-700";
-                    }
-                });
-            },
-
-            renderFeatures(filter = '') {
-                const grid = document.getElementById('featureCardGrid');
-                grid.innerHTML = '';
-                
-                const filtered = this.features.filter(f => {
-                    if (this.currentRole === 'user' && !f.status) return false;
-                    if (this.currentRole === 'user' && f.type === 'admin') return false;
-                    return f.name.toLowerCase().includes(filter.toLowerCase()) || f.category.toLowerCase().includes(filter.toLowerCase());
-                });
-
-                if (filtered.length === 0) {
-                    grid.innerHTML = `<div class="col-span-2 p-8 text-center text-slate-500 text-xs">No matching features found in database.</div>`;
-                    return;
-                }
-
-                filtered.forEach(f => {
-                    const card = document.createElement('div');
-                    card.className = `p-4 rounded-2xl border ${f.status ? 'bg-slate-800/90 border-slate-700/80 hover:border-emerald-500/40' : 'bg-slate-900/40 border-slate-800 opacity-60'} transition flex flex-col justify-between gap-3 shadow-lg`;
-                    card.innerHTML = `
-                        <div class="flex items-start justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                                    <i class="${f.icon} text-base"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-sm text-white">${f.name}</h4>
-                                    <span class="text-[10px] text-emerald-400 uppercase tracking-wider font-bold">${f.category}</span>
-                                </div>
-                            </div>
-                            ${this.currentRole === 'admin' ? `
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" ${f.status ? 'checked' : ''} onchange="app.toggleFeatureStatus('${f.id}')" class="sr-only peer">
-                                    <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                                </label>
-                            ` : `
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${f.status ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${f.status ? 'Active' : 'Disabled'}</span>
-                            `}
-                        </div>
-                        <p class="text-xs text-slate-400">${f.desc}</p>
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[10px] text-slate-500">
-                            <span>Type: <strong class="text-slate-300 uppercase">${f.type}</strong></span>
-                            <span>Commission: <strong class="text-emerald-400">${f.commission}%</strong></span>
-                        </div>
-                    `;
-                    grid.appendChild(card);
-                });
-            },
-
-            filterFeatures(val) {
-                this.renderFeatures(val);
-            },
-
-            toggleFeatureStatus(id) {
-                const feat = this.features.find(f => f.id === id);
-                if (feat) {
-                    feat.status = !feat.status;
-                    this.renderFeatures();
-                    this.updateCounts();
-                }
-            },
-
-            selectGateway(gw) {
-                this.activeGateway = gw;
-                ['paystack', 'flutterwave', 'manual'].forEach(g => {
-                    const el = document.getElementById(`gw-${g}`);
-                    if (g === gw) {
-                        el.className = "p-4 rounded-xl border border-emerald-500 bg-emerald-500/10 cursor-pointer transition flex flex-col justify-between gap-4";
-                        el.querySelector('i').className = "fa-solid fa-circle-check text-emerald-400 text-lg";
-                        el.querySelector('span:last-child').className = "text-[10px] text-emerald-400 font-bold uppercase tracking-wider";
-                        el.querySelector('span:last-child').textContent = "Active Provider";
-                    } else {
-                        el.className = "p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-600 cursor-pointer transition flex flex-col justify-between gap-4";
-                        el.querySelector('i').className = "fa-regular fa-circle text-slate-500 text-lg";
-                        el.querySelector('span:last-child').className = "text-[10px] text-slate-500 font-bold uppercase tracking-wider";
-                        el.querySelector('span:last-child').textContent = "Standby";
-                    }
-                });
-                const nameMap = { paystack: 'Paystack', flutterwave: 'Flutterwave', manual: 'Manual Transfer' };
-                document.getElementById('activeGatewayName').textContent = nameMap[gw];
-                document.getElementById('activeGatewayCount').textContent = nameMap[gw];
-            },
-
-            toggleMode() {
-                this.isTestMode = !this.isTestMode;
-                const btn = document.getElementById('modeToggleBtn');
-                const badge = document.getElementById('gatewayModeBadge');
-                if (this.isTestMode) {
-                    btn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 transition";
-                    btn.textContent = "Test Mode";
-                    badge.className = "text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-bold";
-                    badge.textContent = "Test Mode";
-                } else {
-                    btn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition";
-                    btn.textContent = "Live Mode";
-                    badge.className = "text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold";
-                    badge.textContent = "Live Mode";
-                }
-            },
-
-            saveGatewayConfig() {
-                alert(`Successfully saved configuration for ${this.activeGateway.toUpperCase()} in ${this.isTestMode ? 'TEST' : 'LIVE'} mode.`);
-            },
-
-            renderApiTable() {
-                const tbody = document.getElementById('apiTableBody');
-                tbody.innerHTML = '';
-                this.apiProviders.forEach(api => {
-                    const tr = document.createElement('tr');
-                    tr.className = "hover:bg-slate-900/40 transition border-b border-slate-700/50";
-                    tr.innerHTML = `
-                        <td class="p-3 font-bold text-white">${api.name}</td>
-                        <td class="p-3 font-mono text-slate-400 text-[11px]">${api.url}</td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">${api.status}</span></td>
-                        <td class="p-3"><span class="font-bold text-sky-400">Priority #${api.priority}</span></td>
-                        <td class="p-3 text-right">
-                            <button onclick="app.testApi(${api.id})" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded font-semibold transition text-[11px]">Test Connection</button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            },
-
-            testApi(id) {
-                const api = this.apiProviders.find(a => a.id === id);
-                alert(`Testing connection to ${api.name} (${api.url})...\nStatus: 200 OK - Latency: 142ms.`);
-            },
-
-            openNewApiModal() {
-                const name = prompt("Enter API Provider Name (e.g. DataSub API):");
-                if (!name) return;
-                const url = prompt("Enter Base URL:", "https://api.gateway.ng/v1");
-                if (!url) return;
-                this.apiProviders.push({ id: this.apiProviders.length + 1, name, url, key: 'sec_live_new', status: 'Active', priority: this.apiProviders.length + 1 });
-                this.renderApiTable();
-                alert("API Provider added successfully with auto-fallback priority!");
-            },
-
-            addNewFeature(event) {
-                event.preventDefault();
-                const name = document.getElementById('addFeatureName').value;
-                const category = document.getElementById('addFeatureCategory').value;
-                const icon = document.getElementById('addFeatureIcon').value;
-                const commission = document.getElementById('addFeatureCommission').value;
-                const desc = document.getElementById('addFeatureDesc').value;
-                const isUser = document.getElementById('addFeatureUser').checked;
-                const isAdmin = document.getElementById('addFeatureAdmin').checked;
-
-                const newId = 'custom_' + Date.now();
-                this.features.push({
-                    id: newId,
-                    name,
-                    category,
-                    icon,
-                    desc,
-                    status: true,
-                    type: isUser && isAdmin ? 'both' : (isUser ? 'user' : 'admin'),
-                    commission
-                });
-
-                document.getElementById('dbCountAdder').textContent = `${parseInt(document.getElementById('dbCountAdder').textContent) + 1} Custom`;
-                this.renderFeatures();
-                this.updateCounts();
-                this.switchTab('features');
-                alert(`Feature "${name}" successfully added and injected into database!`);
-                event.target.reset();
-            },
-
-            updateCounts() {
-                const activeCount = this.features.filter(f => f.status).length;
-                document.getElementById('totalActiveFeatures').textContent = `${activeCount} / ${this.features.length}`;
-            }
-        };
-
-        // Initialize App on Load
-        window.onload = () => app.init();
-    </script>
+window.signOut = signOut;
+window.onload = checkAuthStatus;
+</script>
 </body>
 </html>
