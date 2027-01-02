@@ -14,7 +14,8 @@ let state = {
     chatMessages: [],
     notifications: [],
     adminStats: null,
-    searchQuery: ''
+    searchQuery: '',
+    selectedAudience: 'Public'
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -53,41 +54,42 @@ async function api(endpoint, options = {}) {
 function renderAuthView(isRegister = false) {
     const app = document.getElementById('app');
     app.innerHTML = `
-        <div class="auth-wrapper">
-            <div style="font-size: 28px; font-weight: 800; margin-bottom: 24px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <div class="auth-wrapper fade-in">
+            <div style="font-size: 32px; font-weight: 800; margin-bottom: 24px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px;">
                 🌊 SnapWave
             </div>
             <div class="auth-card">
-                <h2 style="margin-bottom: 8px; font-size: 20px; font-weight: 700;">${isRegister ? 'Create Account' : 'Welcome Back'}</h2>
-                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Ride the wave. Share your moment.</p>
+                <h2 style="margin-bottom: 8px; font-size: 22px; font-weight: 700;">${isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">Ride the wave. Share your moment.</p>
                 
                 <form id="auth-form" onsubmit="handleAuthSubmit(event, ${isRegister})">
                     ${isRegister ? `
-                        <div style="margin-bottom: 14px;">
-                            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Full Name</label>
+                        <div style="margin-bottom: 16px;">
+                            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Full Name</label>
                             <input type="text" id="name" class="input-field" placeholder="John Doe" required />
                         </div>
-                        <div style="margin-bottom: 14px;">
-                            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Username</label>
+                        <div style="margin-bottom: 16px;">
+                            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Username</label>
                             <input type="text" id="username" class="input-field" placeholder="johndoe" required />
                         </div>
                     ` : ''}
-                    <div style="margin-bottom: 14px;">
-                        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Email Address</label>
-                        <input type="email" id="email" class="input-field" placeholder="name@example.com" required />
+                    <div style="margin-bottom: 16px;">
+                        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Email Address</label>
+                        <input type="email" id="email" class="input-field" placeholder="john@example.com" required />
                     </div>
-                    <div style="margin-bottom: 20px;">
-                        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Password</label>
+                    <div style="margin-bottom: 24px;">
+                        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Password</label>
                         <input type="password" id="password" class="input-field" placeholder="••••••••" required />
                     </div>
-                    <button type="submit" class="btn-primary">${isRegister ? 'Sign Up' : 'Sign In'}</button>
+                    
+                    <button type="submit" class="btn-primary">${isRegister ? 'Sign Up' : 'Log In'}</button>
                 </form>
 
-                <div style="text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-secondary);">
+                <div style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-secondary);">
                     ${isRegister ? 'Already have an account?' : "Don't have an account?"}
-                    <a href="#" onclick="renderAuthView(${!isRegister}); return false;" style="color: #06B6D4; font-weight: 600; margin-left: 4px;">
-                        ${isRegister ? 'Sign In' : 'Sign Up'}
-                    </a>
+                    <button onclick="renderAuthView(${!isRegister})" style="background: none; border: none; color: #06B6D4; font-weight: 600; cursor: pointer; margin-left: 4px;">
+                        ${isRegister ? 'Log In' : 'Sign Up'}
+                    </button>
                 </div>
             </div>
         </div>
@@ -96,21 +98,25 @@ function renderAuthView(isRegister = false) {
 
 async function handleAuthSubmit(e, isRegister) {
     e.preventDefault();
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const name = isRegister ? document.getElementById('name').value : undefined;
-    const username = isRegister ? document.getElementById('username').value : undefined;
+    const endpoint = isRegister ? '/auth/register' : '/auth/login';
+    const payload = {
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        ...(isRegister && {
+            name: document.getElementById('name').value,
+            username: document.getElementById('username').value
+        })
+    };
 
     try {
-        const endpoint = isRegister ? '/auth/register' : '/auth/login';
-        const body = isRegister ? { name, username, email, password } : { email, password };
-        const data = await api(endpoint, { method: 'POST', body: JSON.stringify(body) });
-
+        const data = await api(endpoint, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
         state.token = data.token;
         state.user = data.user;
         localStorage.setItem('snapwave_token', data.token);
         localStorage.setItem('snapwave_user', JSON.stringify(data.user));
-
         renderMainApp();
         loadHomeData();
     } catch (err) {
@@ -126,287 +132,295 @@ function logout() {
     renderAuthView();
 }
 
-// Render Main Application Shell
+// Render Main App Skeleton
 function renderMainApp() {
     const app = document.getElementById('app');
     app.innerHTML = `
-        <div class="mobile-topbar">
-            <div style="font-size: 18px; font-weight: 800; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🌊 SnapWave</div>
-            <div class="flex gap-4 items-center">
-                <i onclick="switchView('notifications')" class="action-btn">🔔</i>
-                <i onclick="switchView('messages')" class="action-btn">💬</i>
-            </div>
-        </div>
-
         <div class="app-container">
             <!-- Sidebar Desktop -->
-            <nav class="sidebar">
-                <div class="logo-brand">
+            <aside class="sidebar">
+                <div style="font-size: 24px; font-weight: 800; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 32px; display: flex; align-items: center; gap: 8px;">
                     🌊 SnapWave
                 </div>
-                <div class="nav-menu">
-                    <div class="nav-item ${state.currentView === 'home' ? 'active' : ''}" onclick="switchView('home')">🏠 Home</div>
-                    <div class="nav-item ${state.currentView === 'explore' ? 'active' : ''}" onclick="switchView('explore')">🔍 Explore</div>
-                    <div class="nav-item ${state.currentView === 'reels' ? 'active' : ''}" onclick="switchView('reels')">🎬 Reels</div>
-                    <div class="nav-item ${state.currentView === 'messages' ? 'active' : ''}" onclick="switchView('messages')">💬 Messages</div>
-                    <div class="nav-item ${state.currentView === 'notifications' ? 'active' : ''}" onclick="switchView('notifications')">🔔 Notifications</div>
-                    <div class="nav-item ${state.currentView === 'profile' ? 'active' : ''}" onclick="switchView('profile')">👤 Profile</div>
-                    <div class="nav-item ${state.currentView === 'settings' ? 'active' : ''}" onclick="switchView('settings')">⚙️ Settings</div>
-                    ${state.user.role === 'admin' ? `<div class="nav-item ${state.currentView === 'admin' ? 'active' : ''}" onclick="switchView('admin')">🛡️ Admin Dashboard</div>` : ''}
-                </div>
-                <div style="padding-top: 16px; border-top: 1px solid var(--border-color);">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <img src="${state.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" class="user-avatar" />
-                            <div>
-                                <div style="font-weight: 600; font-size: 13px;">${state.user.name}</div>
-                                <div style="font-size: 11px; color: var(--text-secondary);">@${state.user.username}</div>
-                            </div>
+                <nav style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+                    <button class="sidebar-link ${state.currentView === 'home' ? 'active' : ''}" onclick="switchView('home')">🏠 Home</button>
+                    <button class="sidebar-link ${state.currentView === 'explore' ? 'active' : ''}" onclick="switchView('explore')">🔍 Explore</button>
+                    <button class="sidebar-link ${state.currentView === 'create' ? 'active' : ''}" onclick="switchView('create')">➕ Create Post</button>
+                    <button class="sidebar-link ${state.currentView === 'reels' ? 'active' : ''}" onclick="switchView('reels')">🎬 Reels</button>
+                    <button class="sidebar-link ${state.currentView === 'messages' ? 'active' : ''}" onclick="switchView('messages')">💬 Messages</button>
+                    <button class="sidebar-link ${state.currentView === 'notifications' ? 'active' : ''}" onclick="switchView('notifications')">🔔 Notifications</button>
+                    <button class="sidebar-link ${state.currentView === 'profile' ? 'active' : ''}" onclick="switchView('profile')">👤 Profile</button>
+                    <button class="sidebar-link ${state.currentView === 'settings' ? 'active' : ''}" onclick="switchView('settings')">⚙️ Settings</button>
+                    ${state.user && state.user.isAdmin ? `<button class="sidebar-link ${state.currentView === 'admin' ? 'active' : ''}" onclick="switchView('admin')">🛡️ Admin Dashboard</button>` : ''}
+                </nav>
+                <div style="border-top: 1px solid var(--card-border); padding-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="avatar" style="width: 36px; height: 36px; font-size: 14px;">${state.user?.name ? state.user.name.charAt(0).toUpperCase() : 'U'}</div>
+                        <div style="overflow: hidden;">
+                            <div style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px;">${state.user?.name || 'User'}</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">@${state.user?.username || 'user'}</div>
                         </div>
-                        <button onclick="logout()" class="action-btn" title="Logout">🚪</button>
                     </div>
-                </div>
-            </nav>
-
-            <!-- Main Content Area -->
-            <main class="main-content" id="main-content">
-                <!-- Dynamically Rendered View -->
-            </main>
-
-            <!-- Right Sidebar (Desktop) -->
-            <aside class="right-sidebar">
-                <div class="widget-card">
-                    <div class="widget-title">🔥 Trending Hashtags</div>
-                    <div class="flex flex-col gap-2">
-                        <div onclick="searchHashtag('#SnapWave')" style="cursor: pointer; font-weight: 600; color: #06B6D4;">#SnapWave <span class="text-sm">24.5k waves</span></div>
-                        <div onclick="searchHashtag('#TechLife')" style="cursor: pointer; font-weight: 600; color: #06B6D4;">#TechLife <span class="text-sm">12.1k waves</span></div>
-                        <div onclick="searchHashtag('#CodeWave')" style="cursor: pointer; font-weight: 600; color: #06B6D4;">#CodeWave <span class="text-sm">8.4k waves</span></div>
-                    </div>
-                </div>
-
-                <div class="widget-card">
-                    <div class="widget-title">👋 Suggested For You</div>
-                    <div id="suggested-users-list" class="flex flex-col gap-3">
-                        <!-- Loaded dynamically -->
-                    </div>
+                    <button onclick="logout()" title="Logout" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px;">🚪</button>
                 </div>
             </aside>
-        </div>
 
-        <!-- Mobile Bottom Nav -->
-        <nav class="mobile-nav">
-            <div class="mobile-nav-item ${state.currentView === 'home' ? 'active' : ''}" onclick="switchView('home')">🏠</div>
-            <div class="mobile-nav-item ${state.currentView === 'explore' ? 'active' : ''}" onclick="switchView('explore')">🔍</div>
-            <div class="mobile-nav-item ${state.currentView === 'reels' ? 'active' : ''}" onclick="switchView('reels')">🎬</div>
-            <div class="mobile-nav-item ${state.currentView === 'notifications' ? 'active' : ''}" onclick="switchView('notifications')">🔔</div>
-            <div class="mobile-nav-item ${state.currentView === 'profile' ? 'active' : ''}" onclick="switchView('profile')">👤</div>
-        </nav>
+            <!-- Main Content Area -->
+            <main class="main-content" id="main-content-area">
+                <!-- Dynamic View Container -->
+            </main>
+
+            <!-- Bottom Navigation Mobile -->
+            <nav class="bottom-nav">
+                <button class="nav-item ${state.currentView === 'home' ? 'active' : ''}" onclick="switchView('home')">
+                    <span style="font-size: 20px;">🏠</span>Home
+                </button>
+                <button class="nav-item ${state.currentView === 'explore' ? 'active' : ''}" onclick="switchView('explore')">
+                    <span style="font-size: 20px;">🔍</span>Explore
+                </button>
+                <button class="nav-item ${state.currentView === 'create' ? 'active' : ''}" onclick="switchView('create')">
+                    <span style="font-size: 20px;">➕</span>Create
+                </button>
+                <button class="nav-item ${state.currentView === 'reels' ? 'active' : ''}" onclick="switchView('reels')">
+                    <span style="font-size: 20px;">🎬</span>Reels
+                </button>
+                <button class="nav-item ${state.currentView === 'messages' ? 'active' : ''}" onclick="switchView('messages')">
+                    <span style="font-size: 20px;">💬</span>Chat
+                </button>
+            </nav>
+        </div>
     `;
     renderCurrentView();
 }
 
 function switchView(view) {
     state.currentView = view;
-    renderMainApp();
-}
-
-async function loadHomeData() {
-    try {
-        const data = await api('/posts');
-        state.posts = data.posts || [];
-        state.suggestedUsers = data.suggestedUsers || [];
-        if (state.currentView === 'home') renderHomeView();
-        renderSuggestedUsers();
-    } catch (err) {
-        console.error(err);
-    }
+    // Update active sidebar & nav links
+    document.querySelectorAll('.sidebar-link, .nav-item').forEach(el => el.classList.remove('active'));
+    renderCurrentView();
+    window.scrollTo(0, 0);
 }
 
 function renderCurrentView() {
+    const container = document.getElementById('main-content-area');
+    if (!container) return;
+
     switch (state.currentView) {
         case 'home':
-            renderHomeView();
+            renderHomeView(container);
             break;
         case 'explore':
-            renderExploreView();
+            renderExploreView(container);
+            break;
+        case 'create':
+            renderCreateView(container);
             break;
         case 'reels':
-            renderReelsView();
+            renderReelsView(container);
             break;
         case 'messages':
-            renderMessagesView();
+            renderMessagesView(container);
             break;
         case 'notifications':
-            renderNotificationsView();
+            renderNotificationsView(container);
             break;
         case 'profile':
-            renderProfileView();
+            renderProfileView(container);
             break;
         case 'settings':
-            renderSettingsView();
+            renderSettingsView(container);
             break;
         case 'admin':
-            renderAdminView();
+            renderAdminView(container);
             break;
         default:
-            renderHomeView();
+            renderHomeView(container);
+    }
+}
+
+// Data loaders
+async function loadHomeData() {
+    try {
+        const [postsRes, usersRes] = await Promise.all([
+            api('/posts'),
+            api('/users/suggested')
+        ]);
+        state.posts = postsRes;
+        state.suggestedUsers = usersRes;
+        if (state.currentView === 'home') {
+            renderCurrentView();
+        }
+    } catch (err) {
+        console.error('Failed to load home data:', err);
     }
 }
 
 // HOME VIEW
-function renderHomeView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+function renderHomeView(container) {
     container.innerHTML = `
-        <!-- Stories Row -->
-        <div class="stories-container">
-            <div class="story-card" onclick="alert('Add Story feature coming soon!')">
-                <div class="story-ring" style="background: var(--border-color);">
-                    <img src="${state.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" class="story-avatar" />
-                </div>
-                <div style="font-size: 11px; font-weight: 600; margin-top: 6px;">Add Story</div>
+        <header class="top-bar">
+            <div style="font-weight: 800; font-size: 20px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SnapWave</div>
+            <div style="display: flex; gap: 16px; align-items: center;">
+                <button onclick="switchView('explore')" style="background: none; border: none; font-size: 20px; cursor: pointer;">🔍</button>
+                <button onclick="switchView('notifications')" style="background: none; border: none; font-size: 20px; cursor: pointer; position: relative;">
+                    🔔
+                </button>
+                <button onclick="switchView('messages')" style="background: none; border: none; font-size: 20px; cursor: pointer;">💬</button>
             </div>
-            <div class="story-card">
-                <div class="story-ring">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="story-avatar" />
-                </div>
-                <div style="font-size: 11px; font-weight: 500; margin-top: 6px;">alex_dev</div>
-            </div>
-            <div class="story-card">
-                <div class="story-ring">
-                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="story-avatar" />
-                </div>
-                <div style="font-size: 11px; font-weight: 500; margin-top: 6px;">sarah_ui</div>
-            </div>
-        </div>
+        </header>
 
-        <!-- Create Post Box -->
-        <div class="post-card">
-            <div class="flex items-center gap-3 mb-3">
-                <img src="${state.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" class="user-avatar" />
-                <input type="text5" readonly onclick="openCreatePostModal()" class="input-field" placeholder="What's on your wave today?" style="cursor: pointer;" />
+        <div style="max-width: 640px; margin: 0 auto; padding: 20px;">
+            <!-- Stories Row -->
+            <div style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px;" class="hide-scrollbar">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;" onclick="switchView('create')">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--card-bg); border: 2px dashed #2563EB; display: flex; align-items: center; justify-content: center; font-size: 24px;">+</div>
+                    <span style="font-size: 12px; color: var(--text-secondary);">Your Story</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-gradient); padding: 2px;">
+                        <div style="width: 100%; height: 100%; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-weight: 700;">JD</div>
+                    </div>
+                    <span style="font-size: 12px; color: var(--text-main);">johndoe</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-gradient); padding: 2px;">
+                        <div style="width: 100%; height: 100%; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-weight: 700;">AS</div>
+                    </div>
+                    <span style="font-size: 12px; color: var(--text-main);">alexsmith</span>
+                </div>
             </div>
-            <div class="flex justify-between items-center mt-2 pt-2 border-t border-[var(--border-color)]">
-                <button onclick="openCreatePostModal('photo')" class="action-btn">📷 Photo</button>
-                <button onclick="openCreatePostModal('video')" class="action-btn">🎥 Video</button>
-                <button onclick="openCreatePostModal()" class="btn-primary" style="padding: 6px 16px; font-size: 13px; width: auto;">Share Wave</button>
-            </div>
-        </div>
 
-        <!-- Posts Feed -->
-        <div id="posts-feed">
-            ${state.posts.length === 0 ? '<div style="text-align: center; color: var(--text-secondary); padding: 40px;">No waves yet. Be the first to share your moment!</div>' : state.posts.map(post => renderPostCard(post)).join('')}
+            <!-- Create Post Box -->
+            <div class="card" onclick="switchView('create')" style="cursor: pointer; display: flex; align-items: center; gap: 12px;">
+                <div class="avatar">${state.user?.name ? state.user.name.charAt(0).toUpperCase() : 'U'}</div>
+                <div style="flex: 1; background: #0B1120; border: 1px solid var(--card-border); border-radius: 24px; padding: 12px 18px; color: var(--text-secondary); font-size: 14px;">
+                    What's on your wave today?
+                </div>
+                <span style="font-size: 20px;">📷</span>
+            </div>
+
+            <!-- Posts Feed -->
+            <div id="posts-feed">
+                ${state.posts.length === 0 ? '<div style="text-align: center; color: var(--text-secondary); padding: 40px;">No waves yet. Be the first to share your moment!</div>' : state.posts.map(post => renderPostCard(post)).join('')}
+            </div>
         </div>
     `;
 }
 
 function renderPostCard(post) {
     return `
-        <div class="post-card" id="post-${post.id}">
-            <div class="post-header">
-                <div class="flex items-center gap-3">
-                    <img src="${post.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" class="user-avatar" />
+        <div class="card fade-in" id="post-${post.id}">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="avatar" style="width: 36px; height: 36px; font-size: 14px;">${post.authorName ? post.authorName.charAt(0).toUpperCase() : 'U'}</div>
                     <div>
-                        <div style="font-weight: 600;">${post.name}</div>
-                        <div class="text-sm">@${post.username} • ${timeAgo(post.created_at)}</div>
+                        <div style="font-size: 14px; font-weight: 600;">${post.authorName} <span style="font-size: 12px; color: var(--text-secondary); font-weight: 400;">@${post.authorUsername}</span></div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">${new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${post.audience || 'Public'}</div>
                     </div>
                 </div>
-                <button class="action-btn">•••</button>
+                <button style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 18px;">⋮</button>
             </div>
 
-            <div style="margin-bottom: 12px; white-space: pre-wrap;">${escapeHtml(post.content)}</div>
+            <div style="font-size: 14px; line-height: 1.5; margin-bottom: 12px;">
+                ${formatPostText(post.content)}
+            </div>
 
-            ${post.media_url ? `
-                <div style="border-radius: var(--radius-md); overflow: hidden; margin-bottom: 12px; max-height: 450px; background: #000;" ondblclick="likePost(${post.id})">
-                    <img src="${post.media_url}" style="width: 100%; height: 100%; object-fit: cover;" />
+            ${post.mediaUrl ? `
+                <div style="border-radius: 12px; overflow: hidden; margin-bottom: 12px; background: #000;" ondblclick="likePost(${post.id})">
+                    <img src="${post.mediaUrl}" style="width: 100%; max-height: 500px; object-fit: cover; display: block;" alt="Post Media" />
                 </div>
             ` : ''}
 
-            <div class="post-actions">
-                <button onclick="likePost(${post.id})" class="action-btn ${post.isLiked ? 'liked active' : ''}">
-                    ❤️ <span id="likes-count-${post.id}">${post.likesCount || 0}</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--card-border); padding-top: 12px; color: var(--text-secondary); font-size: 13px;">
+                <button onclick="likePost(${post.id})" style="background: none; border: none; color: ${post.isLiked ? '#EF4444' : 'var(--text-secondary)'}; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <span>${post.isLiked ? '❤️' : '🤍'}</span> ${post.likesCount || 0}
                 </button>
-                <button onclick="toggleComments(${post.id})" class="action-btn">
-                    💬 ${post.commentsCount || 0}
+                <button onclick="toggleComments(${post.id})" style="background: none; border: none; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <span>💬</span> ${post.commentsCount || 0}
                 </button>
-                <button onclick="sharePost(${post.id})" class="action-btn">
-                    🔄 Share
+                <button onclick="sharePost(${post.id})" style="background: none; border: none; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <span>↗️</span> Share
                 </button>
-                <button onclick="savePost(${post.id})" class="action-btn">
-                    🔖 Save
+                <button onclick="savePost(${post.id})" style="background: none; border: none; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <span>🔖</span> Save
                 </button>
             </div>
 
-            <div id="comments-section-${post.id}" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color);">
-                <div id="comments-list-${post.id}" class="flex flex-col gap-2 mb-3">
-                    ${(post.comments || []).map(c => `
-                        <div class="flex items-start gap-2" style="font-size: 13px;">
-                            <span style="font-weight: 600;">@${c.username}:</span>
-                            <span style="color: var(--text-secondary);">${escapeHtml(c.comment)}</span>
-                        </div>
-                    `).join('')}
+            <!-- Comments Section Container -->
+            <div id="comments-section-${post.id}" style="display: none; margin-top: 12px; border-top: 1px solid var(--card-border); padding-top: 12px;">
+                <div id="comments-list-${post.id}" style="margin-bottom: 10px; max-height: 200px; overflow-y: auto;">
+                    <!-- Loaded via toggle -->
                 </div>
-                <div class="flex gap-2">
-                    <input type="text" id="comment-input-${post.id}" class="input-field" placeholder="Add a comment..." />
-                    <button onclick="addComment(${post.id})" class="btn-primary" style="width: auto; padding: 8px 16px;">Post</button>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="comment-input-${post.id}" class="input-field" placeholder="Write a comment..." style="padding: 8px 12px; font-size: 13px;" />
+                    <button onclick="addComment(${post.id})" class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px;">Post</button>
                 </div>
             </div>
         </div>
     `;
 }
 
+function formatPostText(text) {
+    if (!text) return '';
+    return text.replace(/(#[a-zA-Z0-9_]+)/g, '<span style="color: #06B6D4; font-weight: 500;">$1</span>');
+}
+
 async function likePost(postId) {
     try {
-        const data = await api(`/posts/${postId}/like`, { method: 'POST' });
+        const res = await api(`/posts/${postId}/like`, { method: 'POST' });
         const post = state.posts.find(p => p.id === postId);
         if (post) {
-            post.isLiked = data.liked;
-            post.likesCount = data.likesCount;
-            const countEl = document.getElementById(`likes-count-${postId}`);
-            if (countEl) countEl.innerText = post.likesCount;
-            const btnEl = countEl?.closest('.action-btn');
-            if (btnEl) {
-                if (data.liked) btnEl.classList.add('liked', 'active');
-                else btnEl.classList.remove('liked', 'active');
-            }
+            post.likesCount = res.likesCount;
+            post.isLiked = res.isLiked;
+            const card = document.getElementById(`post-${postId}`);
+            if (card) card.outerHTML = renderPostCard(post);
         }
     } catch (err) {
-        console.error(err);
+        console.error('Like error:', err);
     }
 }
 
-function toggleComments(postId) {
+async function toggleComments(postId) {
     const section = document.getElementById(`comments-section-${postId}`);
-    if (section) {
-        section.style.display = section.style.display === 'none' ? 'block' : 'none';
+    if (!section) return;
+    if (section.style.display === 'none') {
+        section.style.display = 'block';
+        try {
+            const comments = await api(`/posts/${postId}/comments`);
+            const listEl = document.getElementById(`comments-list-${postId}`);
+            listEl.innerHTML = comments.length === 0 ? '<div style="font-size: 12px; color: var(--text-secondary);">No comments yet.</div>' : comments.map(c => `
+                <div style="font-size: 12px; margin-bottom: 8px;">
+                    <span style="font-weight: 600; color: var(--text-main);">${c.authorName}</span> <span style="color: var(--text-secondary);">@${c.authorUsername}</span>
+                    <div style="margin-top: 2px;">${c.content}</div>
+                </div>
+            `).join('');
+        } catch (err) {
+            console.error('Load comments error:', err);
+        }
+    } else {
+        section.style.display = 'none';
     }
 }
 
 async function addComment(postId) {
     const input = document.getElementById(`comment-input-${postId}`);
-    const comment = input.value.trim();
-    if (!comment) return;
-
+    const content = input.value.trim();
+    if (!content) return;
     try {
-        const data = await api(`/posts/${postId}/comment`, {
+        await api(`/posts/${postId}/comments`, {
             method: 'POST',
-            body: JSON.stringify({ comment })
+            body: JSON.stringify({ content })
         });
-        const post = state.posts.find(p => p.id === postId);
-        if (post) {
-            if (!post.comments) post.comments = [];
-            post.comments.push(data.comment);
-            post.commentsCount = (post.commentsCount || 0) + 1;
-            renderHomeView();
-        }
+        input.value = '';
+        toggleComments(postId);
+        toggleComments(postId); // Refresh
     } catch (err) {
         alert(err.message);
     }
 }
 
 function sharePost(postId) {
-    navigator.clipboard?.writeText(`${window.location.origin}/#post-${postId}`);
+    navigator.clipboard?.writeText(window.location.href);
     alert('Post link copied to clipboard!');
 }
 
@@ -414,132 +428,128 @@ function savePost(postId) {
     alert('Post saved to your bookmarks!');
 }
 
-// CREATE POST MODAL
-function openCreatePostModal(type = 'text') {
-    const modalBg = document.createElement('div');
-    modalBg.id = 'modal-bg';
-    modalBg.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(7, 11, 20, 0.8); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px;';
-    
-    modalBg.innerHTML = `
-        <div class="auth-card" style="max-width: 520px; width: 100%;">
-            <div class="flex justify-between items-center mb-4">
-                <h3 style="font-weight: 700;">Create Wave</h3>
-                <button onclick="closeModal()" class="action-btn">✕</button>
-            </div>
-            <textarea id="new-post-content" class="input-field" rows="4" placeholder="What's on your wave today? Add #hashtags" style="margin-bottom: 12px; resize: none;"></textarea>
-            
-            <div style="margin-bottom: 12px;">
-                <label class="text-sm">Media URL (Photo/Video)</label>
-                <input type="text" id="new-post-media" class="input-field mt-2" placeholder="https://images.unsplash.com/photo-..." />
-            </div>
+// CREATE VIEW
+function renderCreateView(container) {
+    container.innerHTML = `
+        <header class="top-bar">
+            <div style="font-weight: 700; font-size: 18px;">Create Wave Post</div>
+            <button onclick="switchView('home')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px;">✕</button>
+        </header>
 
-            <div class="flex justify-between items-center">
-                <select id="new-post-audience" class="input-field" style="width: 130px; padding: 8px;">
-                    <option value="public">🌍 Public</option>
-                    <option value="friends">👥 Friends</option>
-                    <option value="only_me">🔒 Only Me</option>
-                </select>
-                <button onclick="submitNewPost()" class="btn-primary" style="width: auto; padding: 10px 24px;">Publish Wave</button>
+        <div style="max-width: 600px; margin: 20px auto; padding: 0 16px;">
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                    <div class="avatar">${state.user?.name ? state.user.name.charAt(0).toUpperCase() : 'U'}</div>
+                    <div>
+                        <div style="font-size: 14px; font-weight: 600;">${state.user?.name}</div>
+                        <select id="post-audience" class="input-field" style="padding: 4px 8px; font-size: 11px; width: auto; margin-top: 2px;">
+                            <option value="Public">🌐 Public</option>
+                            <option value="Friends">👥 Friends</option>
+                            <option value="Only Me">🔒 Only Me</option>
+                        </select>
+                    </div>
+                </div>
+
+                <textarea id="post-content" class="input-field" rows="4" placeholder="What's on your wave today? Use #hashtags..." style="border: none; background: transparent; resize: none; font-size: 15px; padding: 0; margin-bottom: 16px;"></textarea>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Media URL (Photo/Video Link)</label>
+                    <input type="text" id="post-media" class="input-field" placeholder="https://images.unsplash.com/..." />
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+                    <input type="text" id="post-location" class="input-field" placeholder="📍 Add Location" style="font-size: 13px;" />
+                </div>
+
+                <button onclick="submitNewPost()" class="btn-primary">Share Wave 🌊</button>
             </div>
         </div>
     `;
-    document.body.appendChild(modalBg);
-}
-
-function closeModal() {
-    const modal = document.getElementById('modal-bg');
-    if (modal) modal.remove();
 }
 
 async function submitNewPost() {
-    const content = document.getElementById('new-post-content').value.trim();
-    const media_url = document.getElementById('new-post-media').value.trim();
-    const audience = document.getElementById('new-post-audience').value;
+    const content = document.getElementById('post-content').value.trim();
+    const mediaUrl = document.getElementById('post-media').value.trim();
+    const audience = document.getElementById('post-audience').value;
+    const location = document.getElementById('post-location').value.trim();
 
-    if (!content && !media_url) {
-        alert('Please add some text or media.');
+    if (!content && !mediaUrl) {
+        alert('Please write something or add media to post.');
         return;
     }
 
     try {
-        const data = await api('/posts', {
+        const newPost = await api('/posts', {
             method: 'POST',
-            body: JSON.stringify({ content, media_url, audience })
+            body: JSON.stringify({ content, mediaUrl, audience, location })
         });
-        state.posts.unshift(data.post);
-        closeModal();
-        renderHomeView();
+        state.posts.unshift(newPost);
+        switchView('home');
     } catch (err) {
         alert(err.message);
     }
 }
 
 // EXPLORE VIEW
-async function renderExploreView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
+function renderExploreView(container) {
+    container.innerHTML = `
+        <header class="top-bar">
+            <div style="flex: 1; max-width: 500px; display: flex; align-items: center; background: #0B1120; border: 1px solid var(--card-border); border-radius: 20px; padding: 8px 16px; gap: 10px;">
+                <span>🔍</span>
+                <input type="text" id="explore-search" placeholder="Search users, posts, hashtags..." style="background: none; border: none; color: white; width: 100%; outline: none; font-size: 14px;" oninput="handleSearch(this.value)" />
+            </div>
+        </header>
 
-    try {
-        const data = await api('/explore');
-        state.explorePosts = data.posts || [];
-
-        container.innerHTML = `
-            <div style="margin-bottom: 20px;">
-                <input type="text" oninput="handleSearch(this.value)" class="input-field" placeholder="🔍 Search users, posts and hashtags..." />
+        <div style="max-width: 800px; margin: 20px auto; padding: 0 16px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto;" class="hide-scrollbar">
+                <button class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px;">For You</button>
+                <button class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px; background: var(--card-bg); border: 1px solid var(--card-border);">Trending #</button>
+                <button class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px; background: var(--card-bg); border: 1px solid var(--card-border);">People 👤</button>
+                <button class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px; background: var(--card-bg); border: 1px solid var(--card-border);">Videos 🎬</button>
             </div>
 
-            <div class="flex gap-2 mb-4 overflow-x-auto">
-                <button class="btn-secondary" style="background: var(--card-hover); color: #06B6D4;">For You</button>
-                <button class="btn-secondary">Trending</button>
-                <button class="btn-secondary">People</button>
-                <button class="btn-secondary">Videos</button>
-                <button class="btn-secondary">Hashtags</button>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;" id="explore-grid">
+                <div style="aspect-ratio: 1/1; background: #1E293B; border-radius: 8px; overflow: hidden; position: relative;">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe" style="width: 100%; height: 100%; object-fit: cover;" />
+                </div>
+                <div style="aspect-ratio: 1/1; background: #1E293B; border-radius: 8px; overflow: hidden; position: relative;">
+                    <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809" style="width: 100%; height: 100%; object-fit: cover;" />
+                </div>
+                <div style="aspect-ratio: 1/1; background: #1E293B; border-radius: 8px; overflow: hidden; position: relative;">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe" style="width: 100%; height: 100%; object-fit: cover;" />
+                </div>
             </div>
-
-            <div id="explore-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-                ${state.explorePosts.map(p => `
-                    <div style="aspect-ratio: 1; background: var(--card-bg); border-radius: var(--radius-sm); overflow: hidden; position: relative; cursor: pointer;" onclick="alert('Viewing post details')">
-                        <img src="${p.media_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400'}" style="width: 100%; height: 100%; object-fit: cover;" />
-                    </div>
-                `).join('')}
-            </div>
-        `;
-    } catch (err) {
-        container.innerHTML = `<div style="color: var(--danger);">Failed to load explore feed.</div>`;
-    }
+        </div>
+    `;
 }
 
 function handleSearch(query) {
     state.searchQuery = query;
 }
 
-function searchHashtag(tag) {
-    switchView('explore');
-}
-
 // REELS VIEW
-async function renderReelsView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+function renderReelsView(container) {
     container.innerHTML = `
-        <div style="height: calc(100vh - 100px); display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; border-radius: var(--radius-lg); position: relative; overflow: hidden;">
-            <div style="position: absolute; top: 20px; font-weight: 700; color: #fff; z-index: 10;">SnapWave Reels</div>
-            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative;">
-                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;" />
-                <div style="position: absolute; bottom: 30px; left: 20px; right: 80px; color: #fff;">
-                    <div class="flex items-center gap-2 mb-2">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="user-avatar" />
-                        <span style="font-weight: 600;">@crypto_queen</span>
-                        <button class="btn-primary" style="padding: 4px 12px; font-size: 11px; width: auto;">Follow</button>
-                    </div>
-                    <p style="font-size: 13px; margin-bottom: 6px;">Riding the midnight code wave 🌊🚀 #CodeWave</p>
-                    <div class="text-sm">🎵 Original Audio - SnapWave Sound</div>
+        <div style="height: 100vh; display: flex; justify-content: center; align-items: center; background: #000; position: relative;">
+            <div style="width: 100%; max-width: 420px; height: 100%; background: #121A2B; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;">
+                <div style="position: absolute; inset: 0; z-index: 1;">
+                    <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401" style="width: 100%; height: 100%; object-fit: cover;" />
+                    <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 50%);"></div>
                 </div>
-                <div style="position: absolute; bottom: 30px; right: 16px; display: flex; flex-direction: column; gap: 16px; align-items: center; color: #fff;">
-                    <button class="action-btn" style="color: #fff; flex-direction: column;">❤️ <span style="font-size: 11px;">14.2k</span></button>
-                    <button class="action-btn" style="color: #fff; flex-direction: column;">💬 <span style="font-size: 11px;">432</span></button>
-                    <button class="action-btn" style="color: #fff; flex-direction: column;">🔄 <span style="font-size: 11px;">Share</span></button>
+
+                <div style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px;">@beatmaker</div>
+                        <div style="font-size: 14px; margin-bottom: 10px;">Catching sunset waves! 🌊 #vibes #snapwave</div>
+                        <div style="font-size: 12px; color: #06B6D4;">🎵 Original Sound - BeatMaker</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 16px; align-items: center;">
+                        <button style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">❤️</button>
+                        <span style="font-size: 12px;">12.4K</span>
+                        <button style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">💬</button>
+                        <span style="font-size: 12px;">342</span>
+                        <button style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">↗️</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -547,120 +557,87 @@ async function renderReelsView() {
 }
 
 // MESSAGES VIEW
-async function renderMessagesView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+function renderMessagesView(container) {
     container.innerHTML = `
-        <div style="display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 80px); background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden;">
-            <div style="border-right: 1px solid var(--border-color); display: flex; flex-direction: column;">
-                <div style="padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 700;">Messages</div>
-                <div style="padding: 12px;">
-                    <input type="text" class="input-field" placeholder="Search chats..." />
+        <header class="top-bar">
+            <div style="font-weight: 700; font-size: 18px;">Messages</div>
+            <button onclick="switchView('home')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px;">✕</button>
+        </header>
+
+        <div style="max-width: 600px; margin: 20px auto; padding: 0 16px;">
+            <div class="card" style="display: flex; align-items: center; gap: 12px; cursor: pointer;" onclick="alert('Opening chat conversation...')">
+                <div style="position: relative;">
+                    <div class="avatar">JS</div>
+                    <div style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: var(--success); border-radius: 50%; border: 2px solid var(--card-bg);"></div>
                 </div>
-                <div style="flex: 1; overflow-y: auto;">
-                    <div onclick="selectChat(1, 'Alex Dev')" class="flex items-center gap-3 p-3 hover:bg-[var(--card-hover)] cursor-pointer" style="border-bottom: 1px solid var(--border-color);">
-                        <div style="position: relative;">
-                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="user-avatar" />
-                            <div style="width: 10px; height: 10px; background: var(--success); border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid var(--card-bg);"></div>
-                        </div>
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 600;">Alex Dev</div>
-                            <div class="text-sm" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Hey, checked out your latest wave!</div>
-                        </div>
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-weight: 600; font-size: 14px;">Jane Smith</span>
+                        <span style="font-size: 11px; color: var(--text-secondary);">10:42 AM</span>
                     </div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">Hey! Are we surfing tomorrow? 🌊</div>
                 </div>
-            </div>
-            <div id="chat-conversation-area" style="display: flex; flex-direction: column; background: var(--bg-main);">
-                <div style="padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 600; background: var(--card-bg);">Select a chat to start messaging</div>
-                <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">No conversation selected</div>
+                <span class="badge">1</span>
             </div>
         </div>
     `;
-}
-
-function selectChat(userId, name) {
-    const area = document.getElementById('chat-conversation-area');
-    if (!area) return;
-
-    area.innerHTML = `
-        <div style="padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 600; background: var(--card-bg);">💬 ${name}</div>
-        <div style="flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
-            <div style="align-self: flex-start; background: var(--card-bg); padding: 10px 14px; border-radius: var(--radius-md); max-width: 70%;">Hey, checked out your latest wave!</div>
-            <div style="align-self: flex-end; background: #2563EB; color: #fff; padding: 10px 14px; border-radius: var(--radius-md); max-width: 70%;">Thanks! Appreciate it 🙌</div>
-        </div>
-        <div style="padding: 16px; border-top: 1px solid var(--border-color); background: var(--card-bg); display: flex; gap: 12px;">
-            <input type="text" id="chat-msg-input" class="input-field" placeholder="Type a message..." />
-            <button onclick="sendChatMessage()" class="btn-primary" style="width: auto; padding: 10px 20px;">Send</button>
-        </div>
-    `;
-}
-
-function sendChatMessage() {
-    const input = document.getElementById('chat-msg-input');
-    if (!input || !input.value.trim()) return;
-    alert('Message sent: ' + input.value);
-    input.value = '';
 }
 
 // NOTIFICATIONS VIEW
-async function renderNotificationsView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
+function renderNotificationsView(container) {
+    container.innerHTML = `
+        <header class="top-bar">
+            <div style="font-weight: 700; font-size: 18px;">Notifications</div>
+            <button onclick="api('/notifications/read', {method:'POST'}); alert('Marked all as read');" style="background: none; border: none; color: #06B6D4; font-size: 13px; cursor: pointer; font-weight: 600;">Mark all read</button>
+        </header>
 
-    try {
-        const data = await api('/notifications');
-        state.notifications = data.notifications || [];
-
-        container.innerHTML = `
-            <div class="flex justify-between items-center mb-4">
-                <h2 style="font-weight: 700; font-size: 18px;">Notifications</h2>
-                <button onclick="alert('All marked as read')" class="action-btn" style="color: #06B6D4;">Mark all as read</button>
+        <div style="max-width: 600px; margin: 20px auto; padding: 0 16px;">
+            <div class="card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid #2563EB;">
+                <span style="font-size: 24px;">❤️</span>
+                <div style="flex: 1; font-size: 13px;">
+                    <span style="font-weight: 600;">Alex Smith</span> liked your wave post.
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">2 minutes ago</div>
+                </div>
             </div>
-            <div class="flex flex-col gap-2">
-                ${state.notifications.length === 0 ? '<div style="color: var(--text-secondary); text-align: center; padding: 40px;">No new notifications</div>' : state.notifications.map(n => `
-                    <div class="post-card" style="padding: 14px; display: flex; align-items: center; gap: 12px;">
-                        <span style="font-size: 20px;">❤️</span>
-                        <div style="flex: 1;">
-                            <span style="font-weight: 600;">@${n.actor_username || 'user'}</span> ${n.content}
-                            <div class="text-sm">${timeAgo(n.created_at)}</div>
-                        </div>
-                    </div>
-                `).join('')}
+            <div class="card" style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 24px;">👤</span>
+                <div style="flex: 1; font-size: 13px;">
+                    <span style="font-weight: 600;">Sarah Connor</span> started following you.
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">1 hour ago</div>
+                </div>
             </div>
-        `;
-    } catch (err) {
-        container.innerHTML = `<div style="color: var(--danger);">Failed to load notifications.</div>`;
-    }
+        </div>
+    `;
 }
 
 // PROFILE VIEW
-async function renderProfileView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+function renderProfileView(container) {
     container.innerHTML = `
-        <div class="post-card" style="padding: 0; overflow: hidden;">
-            <div style="height: 160px; background: var(--primary-gradient);"></div>
-            <div style="padding: 20px; position: relative;">
-                <img src="${state.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200'}" style="width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--card-bg); position: absolute; top: -44px; left: 20px; object-fit: cover;" />
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
-                    <button onclick="switchView('settings')" class="btn-secondary">Edit Profile</button>
-                </div>
-                <h2 style="font-weight: 700; font-size: 20px; margin-top: 8px;">${state.user.name}</h2>
-                <div class="text-sm mb-3">@${state.user.username}</div>
-                <p style="margin-bottom: 16px;">Building the future of decentralized social experiences 🌊🚀. Coffee & Code.</p>
-                
-                <div class="flex gap-4 text-sm" style="margin-bottom: 20px;">
-                    <div><strong style="color: var(--text-main);">142</strong> Waves</div>
-                    <div><strong style="color: var(--text-main);">1.2k</strong> Followers</div>
-                    <div><strong style="color: var(--text-main);">380</strong> Following</div>
+        <div>
+            <div style="height: 160px; background: var(--primary-gradient); position: relative;"></div>
+            <div style="max-width: 700px; margin: 0 auto; padding: 0 20px; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: -50px; margin-bottom: 16px;">
+                    <div class="avatar" style="width: 100px; height: 100px; font-size: 36px; border: 4px solid var(--bg-main);">
+                        ${state.user?.name ? state.user.name.charAt(0).toUpperCase() : 'U'}
+                    </div>
+                    <button class="btn-primary" style="width: auto; padding: 8px 20px; font-size: 13px;" onclick="switchView('settings')">Edit Profile</button>
                 </div>
 
-                <div class="flex gap-2 border-t border-[var(--border-color)] pt-3">
-                    <button class="action-btn active" style="color: #06B6D4;">My Waves</button>
-                    <button class="action-btn">Liked</button>
-                    <button class="action-btn">Saved</button>
+                <h2 style="font-size: 20px; font-weight: 700;">${state.user?.name || 'User'}</h2>
+                <div style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">@${state.user?.username || 'username'}</div>
+                <p style="font-size: 14px; margin-bottom: 16px;">Riding life's waves. Content creator & tech enthusiast. 🌊🚀</p>
+
+                <div style="display: flex; gap: 20px; font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+                    <div><strong style="color: white;">142</strong> Following</div>
+                    <div><strong style="color: white;">1.2K</strong> Followers</div>
+                    <div><strong style="color: white;">48</strong> Waves</div>
+                </div>
+
+                <div style="border-top: 1px solid var(--card-border); padding-top: 20px;">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">My Waves</h3>
+                    <div id="user-profile-posts">
+                        ${state.posts.filter(p => p.authorName === state.user?.name).map(p => renderPostCard(p)).join('')}
+                    </div>
                 </div>
             </div>
         </div>
@@ -668,97 +645,66 @@ async function renderProfileView() {
 }
 
 // SETTINGS VIEW
-function renderSettingsView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+function renderSettingsView(container) {
     container.innerHTML = `
-        <div class="post-card">
-            <h2 style="font-weight: 700; font-size: 18px; margin-bottom: 20px;">Account Settings</h2>
-            <div style="margin-bottom: 16px;">
-                <label class="text-sm">Full Name</label>
-                <input type="text" class="input-field mt-2" value="${state.user.name}" />
+        <header class="top-bar">
+            <div style="font-weight: 700; font-size: 18px;">Settings</div>
+            <button onclick="switchView('home')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px;">✕</button>
+        </header>
+
+        <div style="max-width: 600px; margin: 20px auto; padding: 0 16px;">
+            <div class="card">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Account Settings</h3>
+                <div style="margin-bottom: 16px;">
+                    <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Display Name</label>
+                    <input type="text" class="input-field" value="${state.user?.name || ''}" />
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Bio</label>
+                    <textarea class="input-field" rows="3">Riding life's waves. Content creator & tech enthusiast. 🌊🚀</textarea>
+                </div>
+                <button class="btn-primary" onclick="alert('Settings saved successfully!')">Save Changes</button>
             </div>
-            <div style="margin-bottom: 16px;">
-                <label class="text-sm">Bio</label>
-                <textarea class="input-field mt-2" rows="3">Building the future of decentralized social experiences 🌊🚀</textarea>
+
+            <div class="card" style="border-color: rgba(239, 68, 68, 0.3);">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--danger); margin-bottom: 12px;">Danger Zone</h3>
+                <button onclick="logout()" style="background: var(--danger); border: none; border-radius: 10px; padding: 10px 16px; color: white; font-weight: 600; font-size: 13px; cursor: pointer;">Log Out</button>
             </div>
-            <button onclick="alert('Settings saved successfully!')" class="btn-primary" style="width: auto; padding: 10px 24px;">Save Changes</button>
         </div>
     `;
 }
 
 // ADMIN VIEW
-async function renderAdminView() {
-    const container = document.getElementById('main-content');
-    if (!container) return;
-
+async function renderAdminView(container) {
     try {
         const stats = await api('/admin/stats');
         container.innerHTML = `
-            <h2 style="font-weight: 700; font-size: 20px; margin-bottom: 20px;">🛡️ Admin Dashboard</h2>
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
-                <div class="widget-card">
-                    <div class="text-sm">Total Users</div>
-                    <div style="font-size: 28px; font-weight: 800; color: #06B6D4; margin-top: 8px;">${stats.totalUsers}</div>
+            <header class="top-bar">
+                <div style="font-weight: 700; font-size: 18px;">🛡️ Admin Dashboard</div>
+                <button onclick="switchView('home')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px;">✕</button>
+            </header>
+
+            <div style="max-width: 800px; margin: 20px auto; padding: 0 16px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+                    <div class="card">
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 6px;">Total Users</div>
+                        <div style="font-size: 28px; font-weight: 800; color: #06B6D4;">${stats.totalUsers}</div>
+                    </div>
+                    <div class="card">
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 6px;">Total Waves (Posts)</div>
+                        <div style="font-size: 28px; font-weight: 800; color: #2563EB;">${stats.totalPosts}</div>
+                    </div>
                 </div>
-                <div class="widget-card">
-                    <div class="text-sm">Total Posts</div>
-                    <div style="font-size: 28px; font-weight: 800; color: var(--accent-color); margin-top: 8px;">${stats.totalPosts}</div>
+
+                <div class="card">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">System Health</h3>
+                    <div style="font-size: 14px; color: var(--success); display: flex; align-items: center; gap: 8px;">
+                        <span>🟢</span> Database Online & Synced (SQLite)
+                    </div>
                 </div>
             </div>
         `;
     } catch (err) {
-        container.innerHTML = `<div style="color: var(--danger);">Access denied or error loading stats.</div>`;
+        container.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--danger);">Access Denied or Error loading Admin Stats.</div>`;
     }
-}
-
-// SUGGESTED USERS
-function renderSuggestedUsers() {
-    const list = document.getElementById('suggested-users-list');
-    if (!list) return;
-
-    list.innerHTML = state.suggestedUsers.map(u => `
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <img src="${u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" class="user-avatar" style="width: 34px; height: 34px;" />
-                <div>
-                    <div style="font-weight: 600; font-size: 13px;">${u.name}</div>
-                    <div class="text-sm">@${u.username}</div>
-                </div>
-            </div>
-            <button onclick="followUser(${u.id})" class="btn-primary" style="padding: 4px 12px; font-size: 11px; width: auto;">Follow</button>
-        </div>
-    `).join('');
-}
-
-async function followUser(userId) {
-    try {
-        await api(`/users/${userId}/follow`, { method: 'POST' });
-        alert('Successfully followed user!');
-    } catch (err) {
-        alert(err.message);
-    }
-}
-
-// UTILS
-function timeAgo(dateString) {
-    const date = new Date(dateString);
-    const seconds = Math.floor((new Date() - date) / 1000);
-    let interval = seconds / 31536000;
-    if (interval > 1) return Math.floor(interval) + 'y';
-    interval = seconds / 2592000;
-    if (interval > 1) return Math.floor(interval) + 'mo';
-    interval = seconds / 86400;
-    if (interval > 1) return Math.floor(interval) + 'd';
-    interval = seconds / 3600;
-    if (interval > 1) return Math.floor(interval) + 'h';
-    interval = seconds / 60;
-    if (interval > 1) return Math.floor(interval) + 'm';
-    return 'Just now';
-}
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
