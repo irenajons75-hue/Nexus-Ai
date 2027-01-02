@@ -1,25 +1,375 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SnapWave — Ride the wave. Share your moment.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Volt Pay</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#081226,#0f172a 55%,#0b1f2e);color:#f8fafc;min-height:100vh;padding:16px}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#appHeading{font-size:22px;font-weight:800;color:#38bdf8;letter-spacing:-0.3px}
+.header-right{display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.35);white-space:nowrap}
+.user-badge{display:flex;align-items:center;gap:8px;background:#111c33;border:1px solid #334155;padding:4px 10px 4px 4px;border-radius:999px}
+.user-badge img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.user-badge span{font-size:12px;font-weight:600;color:#e2e8f0;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{background:transparent;border:0;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;padding:2px 4px}
+.auth-card{background:#111c33;border:1px solid #1e293b;border-radius:18px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.auth-card h2{font-size:18px;color:#f8fafc;font-weight:700}
+.auth-card p{font-size:13px;color:#94a3b8;line-height:1.4}
+.wallet{background:linear-gradient(135deg,#0284c7,#10b981);border-radius:20px;padding:18px;box-shadow:0 12px 30px rgba(6,182,212,0.22);display:flex;flex-direction:column;gap:8px}
+.wallet-label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.88)}
+.wallet-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#balanceVal{font-size:28px;font-weight:800;color:#fff}
+.refresh-btn{border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.16);color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.banner{display:none;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45;font-weight:600}
+.banner.err{display:block;background:rgba(127,29,29,0.72);color:#fecaca;border:1px solid #f87171}
+.banner.ok{display:block;background:rgba(6,78,59,0.72);color:#a7f3d0;border:1px solid #34d399}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#111c33;padding:6px;border-radius:14px;border:1px solid #1e293b}
+.tab{border:0;border-radius:10px;padding:10px;font-size:13px;font-weight:700;background:transparent;color:#94a3b8;cursor:pointer}
+.tab.active{background:#0ea5e9;color:#082f49}
+.card{background:#111c33;border:1px solid #1e293b;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.card h2{font-size:15px;font-weight:700;color:#e2e8f0}
+label{font-size:12px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px}
+select,input{width:100%;background:#0b1224;border:1px solid #334155;color:#f8fafc;border-radius:11px;padding:11px 12px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:#38bdf8}
+.nets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.net{border:1px solid #334155;background:#0b1224;color:#cbd5e1;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.net.active{background:#22d3ee;border-color:#22d3ee;color:#082f49}
+.primary{border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#06b6d4,#10b981);color:#042f2e;font-size:14px;font-weight:800;cursor:pointer}
+.primary:disabled{opacity:.6;cursor:wait}
+.note{font-size:11px;color:#94a3b8;line-height:1.4}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx{background:#0b1224;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.tx .meta{color:#94a3b8;font-size:11px;margin-top:2px}
+.tx .amt{font-weight:800;color:#fbbf24}
+.empty{color:#64748b;font-size:12px;text-align:center;padding:12px 0}
+#mainApp{display:flex;flex-direction:column;gap:14px}
+</style>
 </head>
 <body>
-    <div id="app">
-        <!-- Initial Loader -->
-        <div id="initial-splash" class="initial-splash-screen" style="display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; background: #070B14; color: #fff; font-family: 'Inter', sans-serif; position: fixed; inset: 0; z-index: 9999; transition: opacity 0.3s ease;">
-            <div style="text-align: center;">
-                <div style="font-size: 56px; margin-bottom: 16px; animation: bounce 1.5s infinite ease-in-out;">🌊</div>
-                <h2 style="font-size: 26px; font-weight: 700; background: linear-gradient(135deg, #2563EB, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SnapWave</h2>
-                <p style="color: #94a3b8; font-size: 14px; margin-top: 8px; letter-spacing: 0.5px;">Loading your experience...</p>
-            </div>
-        </div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="appHeading">⚡ Easy Volt Pay</h1>
+      <p class="note">Instant Airtime, Data &amp; Utility Payments</p>
     </div>
-    <script src="app.js"></script>
+    <div class="header-right" id="headerRight">
+      <span class="pill">/api works after Deploy</span>
+    </div>
+  </header>
+
+  <div id="statusBanner" class="banner" role="alert"></div>
+
+  <!-- AUTH SECTION -->
+  <div id="authSection" class="auth-card" style="display:none;">
+    <h2>Welcome to Easy Volt Pay</h2>
+    <p>Sign in with your Google account to securely access your wallet, buy airtime, and manage data bundles.</p>
+    <!-- Google Sign-In Button Container -->
+    <div id="g_id_onload"
+         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+         data-callback="handleGoogleSignIn"
+         data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin"
+         data-type="standard"
+         data-shape="pill"
+         data-theme="filled_blue"
+         data-text="sign_in_with"
+         data-size="large"
+         data-logo_alignment="left">
+    </div>
+    <p class="note">Secure Google OAuth authentication.</p>
+  </div>
+
+  <!-- MAIN APP SECTION -->
+  <div id="mainApp" style="display:none;">
+    <section class="wallet">
+      <div class="wallet-label">Wallet Balance (live via /api/balance)</div>
+      <div class="wallet-row">
+        <div id="balanceVal">—</div>
+        <button type="button" class="refresh-btn" id="refreshBalance">Refresh</button>
+      </div>
+      <div class="wallet-label" id="walletStatus">Tap Refresh after deploying to Vercel with VTU keys.</div>
+    </section>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabAirtime">Buy Airtime</button>
+      <button type="button" class="tab" id="tabData">Buy Data</button>
+    </div>
+
+    <form class="card" id="airtimeForm">
+      <h2>Airtime Top-Up</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="airtimeNets"></div>
+      </div>
+      <div>
+        <label for="airtimePhone">Phone Number</label>
+        <input id="airtimePhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="airtimeAmount">Amount (NGN)</label>
+        <input id="airtimeAmount" type="number" min="50" step="50" value="500" required />
+      </div>
+      <button type="submit" class="primary" id="airtimeBtn">Send Airtime Request</button>
+      <p class="note">Calls POST /api/airtime. Secret keys stay strictly on Vercel server.</p>
+    </form>
+
+    <form class="card" id="dataForm" style="display:none">
+      <h2>Data Bundle</h2>
+      <div>
+        <label>Network</label>
+        <div class="nets" id="dataNets"></div>
+      </div>
+      <div>
+        <label for="dataPhone">Phone Number</label>
+        <input id="dataPhone" type="tel" placeholder="08012345678" required />
+      </div>
+      <div>
+        <label for="dataPlan">Data Plan</label>
+        <select id="dataPlan">
+          <option value="1GB-30D">1GB • 30 Days</option>
+          <option value="2GB-30D">2GB • 30 Days</option>
+          <option value="5GB-30D">5GB • 30 Days</option>
+          <option value="10GB-30D">10GB • 30 Days</option>
+        </select>
+      </div>
+      <button type="submit" class="primary" id="dataBtn">Send Data Request</button>
+      <p class="note">Calls POST /api/data. Requires VTU_API_KEY &amp; VTU_BASE_URL after Deploy.</p>
+    </form>
+
+    <section class="card">
+      <h2>Recent Requests</h2>
+      <div class="tx-list" id="txList">
+        <div class="empty">No live API requests sent yet.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// Global Google Sign-In callback
+function handleGoogleSignIn(response) {
+  try {
+    var base64Url = response.credential.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    var profile = JSON.parse(jsonPayload);
+    
+    var userSession = {
+      name: profile.name,
+      email: profile.email,
+      picture: profile.picture
+    };
+    localStorage.setItem('easy_volt_user', JSON.stringify(userSession));
+    checkAuthStatus();
+    showBanner('ok', 'Successfully signed in as ' + profile.name);
+  } catch(e) {
+    showBanner('err', 'Google sign-in processing failed.');
+  }
+}
+
+(function(){
+  var NETWORKS=['MTN','Airtel','Glo','9mobile'];
+  var airtimeNet='MTN', dataNet='MTN', history=[];
+
+  function showBanner(kind,msg){
+    var b=document.getElementById('statusBanner');
+    b.className='banner '+kind;
+    b.textContent=msg;
+  }
+  window.showBanner = showBanner;
+
+  function renderNets(containerId,active,onPick){
+    var el=document.getElementById(containerId);
+    el.textContent='';
+    NETWORKS.forEach(function(n){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='net'+(n===active?' active':'');
+      b.textContent=n;
+      b.onclick=function(){onPick(n)};
+      el.appendChild(b);
+    });
+  }
+
+  function renderHistory(){
+    var el=document.getElementById('txList');
+    el.textContent='';
+    if(!history.length){
+      var empty=document.createElement('div');
+      empty.className='empty';
+      empty.textContent='No live API requests sent yet.';
+      el.appendChild(empty);
+      return;
+    }
+    history.slice(0,8).forEach(function(item){
+      var row=document.createElement('div');
+      row.className='tx';
+      var left=document.createElement('div');
+      var title=document.createElement('strong');
+      title.textContent=item.title;
+      var meta=document.createElement('div');
+      meta.className='meta';
+      meta.textContent=item.meta;
+      left.appendChild(title);
+      left.appendChild(meta);
+      var amt=document.createElement('span');
+      amt.className='amt';
+      amt.textContent=item.status;
+      row.appendChild(left);
+      row.appendChild(amt);
+      el.appendChild(row);
+    });
+  }
+
+  function addHistory(title,meta,status){
+    history.unshift({title:title,meta:meta,status:status});
+    renderHistory();
+  }
+
+  function parseError(data,status){
+    if(data&&data.error) return data.error;
+    return 'Backend /api unavailable in Preview (HTTP '+(status||0)+'). Deploy to Vercel and set VTU_API_KEY + VTU_BASE_URL in Environment Variables.';
+  }
+
+  function refreshBalance(){
+    var ws=document.getElementById('walletStatus');
+    ws.textContent='Checking /api/balance...';
+    fetch('/api/balance').then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var msg=parseError(data,res.status);
+          ws.textContent='Backend setup required';
+          showBanner('err',msg);
+          return;
+        }
+        var bal=(data.currency||'NGN')+' '+String(data.balance);
+        document.getElementById('balanceVal').textContent=bal;
+        ws.textContent='Synced from Vercel /api/balance';
+        showBanner('ok','Balance updated from live backend.');
+      });
+    }).catch(function(){
+      ws.textContent='Preview mode — /api runs after Deploy';
+      showBanner('err','/api/balance cannot run inside Preview iframe. Deploy to Vercel and add VTU_API_KEY & VTU_BASE_URL.');
+    });
+  }
+
+  function setTab(mode){
+    var isAir=mode==='airtime';
+    document.getElementById('tabAirtime').className='tab'+(isAir?' active':'');
+    document.getElementById('tabData').className='tab'+(!isAir?' active':'');
+    document.getElementById('airtimeForm').style.display=isAir?'flex':'none';
+    document.getElementById('dataForm').style.display=isAir?'none':'flex';
+  }
+
+  document.getElementById('tabAirtime').onclick=function(){setTab('airtime')};
+  document.getElementById('tabData').onclick=function(){setTab('data')};
+  document.getElementById('refreshBalance').onclick=refreshBalance;
+
+  document.getElementById('airtimeForm').onsubmit=function(e){
+    e.preventDefault();
+    var phone=document.getElementById('airtimePhone').value.trim();
+    var amount=Number(document.getElementById('airtimeAmount').value||0);
+    if(phone.length<10||amount<50){
+      showBanner('err','Enter a valid phone number and amount of at least 50.');
+      return;
+    }
+    var btn=document.getElementById('airtimeBtn');
+    btn.disabled=true;
+    fetch('/api/airtime',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({network:airtimeNet,phone:phone,amount:amount})
+    }).then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var err=parseError(data,res.status);
+          showBanner('err',err);
+          addHistory(airtimeNet+' Airtime • '+amount,phone,'Setup needed');
+        }else{
+          showBanner('ok',data.message||'Airtime request submitted.');
+          addHistory(airtimeNet+' Airtime • '+amount,phone,data.status||'Submitted');
+        }
+      });
+    }).catch(function(){
+      showBanner('err','/api/airtime works after Deploy. Push to Nexus-Ai & Vercel and set VTU_API_KEY + VTU_BASE_URL.');
+      addHistory(airtimeNet+' Airtime • '+amount,phone,'Needs Deploy');
+    }).finally(function(){btn.disabled=false});
+  };
+
+  document.getElementById('dataForm').onsubmit=function(e){
+    e.preventDefault();
+    var phone=document.getElementById('dataPhone').value.trim();
+    var planCode=document.getElementById('dataPlan').value;
+    if(phone.length<10){
+      showBanner('err','Enter a valid phone number.');
+      return;
+    }
+    var btn=document.getElementById('dataBtn');
+    btn.disabled=true;
+    fetch('/api/data',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({network:dataNet,phone:phone,planCode:planCode})
+    }).then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok){
+          var err=parseError(data,res.status);
+          showBanner('err',err);
+          addHistory(dataNet+' Data • '+planCode,phone,'Setup needed');
+        }else{
+          showBanner('ok',data.message||'Data request submitted.');
+          addHistory(dataNet+' Data • '+planCode,phone,data.status||'Submitted');
+        }
+      });
+    }).catch(function(){
+      showBanner('err','/api/data works after Deploy. Push to Nexus-Ai & Vercel and set VTU_API_KEY + VTU_BASE_URL.');
+      addHistory(dataNet+' Data • '+planCode,phone,'Needs Deploy');
+    }).finally(function(){btn.disabled=false});
+  };
+
+  function pickAirtimeNet(n){airtimeNet=n;renderNets('airtimeNets',airtimeNet,pickAirtimeNet);}
+  function pickDataNet(n){dataNet=n;renderNets('dataNets',dataNet,pickDataNet);}
+  renderNets('airtimeNets',airtimeNet,pickAirtimeNet);
+  renderNets('dataNets',dataNet,pickDataNet);
+  renderHistory();
+})();
+
+function checkAuthStatus(){
+  var rawUser = localStorage.getItem('easy_volt_user');
+  var authSection = document.getElementById('authSection');
+  var mainApp = document.getElementById('mainApp');
+  var headerRight = document.getElementById('headerRight');
+
+  if(rawUser){
+    try {
+      var user = JSON.parse(rawUser);
+      authSection.style.display = 'none';
+      mainApp.style.display = 'flex';
+      headerRight.innerHTML = '<div class="user-badge"><img src="'+user.picture+'" alt="Avatar"><span>'+user.name+'</span></div><button type="button" class="logout-btn" onclick="signOut()">Sign Out</button>';
+      return;
+    } catch(e){}
+  }
+  authSection.style.display = 'flex';
+  mainApp.style.display = 'none';
+  headerRight.innerHTML = '<span class="pill">/api works after Deploy</span>';
+}
+
+function signOut(){
+  localStorage.removeItem('easy_volt_user');
+  checkAuthStatus();
+  showBanner('ok', 'Signed out successfully.');
+}
+
+window.signOut = signOut;
+window.onload = checkAuthStatus;
+</script>
 </body>
 </html>
