@@ -8,18 +8,1054 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+<style>
+:root {
+  --bg-main: #070B14;
+  --bg-card: #121A2B;
+  --bg-card-hover: #1a243d;
+  --border-color: #1e293b;
+  --primary-blue: #2563EB;
+  --primary-cyan: #06B6D4;
+  --accent-purple: #8B5CF6;
+  --gradient-primary: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
+  --gradient-accent: linear-gradient(135deg, #8B5CF6 0%, #2563EB 100%);
+  --text-main: #FFFFFF;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* App Shell Layout */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Sidebar (Desktop) */
+.desktop-sidebar {
+  width: 260px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-color);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  padding: 0 12px 24px 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+.brand-logo span {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  transition: var(--transition);
+  position: relative;
+}
+.nav-link:hover, .nav-link.active {
+  background: rgba(37, 99, 235, 0.15);
+  color: #fff;
+}
+.nav-link.active {
+  color: var(--primary-cyan);
+  font-weight: 600;
+}
+.nav-link svg {
+  width: 22px;
+  height: 22px;
+}
+.badge-count {
+  position: absolute;
+  right: 16px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.user-profile-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.user-profile-widget:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+@media (min-width: 1024px) {
+  .main-content {
+    padding-bottom: 24px;
+  }
+}
+
+/* Top Header */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: rgba(18, 26, 43, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.header-search {
+  display: flex;
+  align-items: center;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 8px 16px;
+  width: 320px;
+  gap: 10px;
+}
+.header-search input {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-icon-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: var(--transition);
+}
+.header-icon-btn:hover {
+  background: var(--primary-blue);
+  color: #fff;
+  border-color: var(--primary-blue);
+}
+
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(18, 26, 43, 0.95);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-color);
+  padding: 10px 0;
+  z-index: 100;
+}
+@media (min-width: 1024px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+.mobile-nav-item {
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4font-size: 11px;
+  text-decoration: none;
+  transition: var(--transition);
+}
+.mobile-nav-item.active {
+  color: var(--primary-cyan);
+}
+.mobile-nav-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Cards & Feeds */
+.feed-container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Stories */
+.stories-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.story-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--bg-card);
+}
+.story-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Create Post Box */
+.create-box {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+.create-box input {
+  flex: 1;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 10px 16px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+.create-box input:hover {
+  border-color: var(--primary-blue);
+}
+
+/* Post Card */
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.post-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.post-author-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #fff;
+}
+.post-username-time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.post-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  margin-bottom: 14px;
+}
+.post-media {
+  width: 100%;
+  max-height: 500px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+.post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 0;
+  margin-bottom: 14px;
+}
+.post-action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.post-action-btn:hover {
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+.post-action-btn.liked {
+  color: var(--danger);
+}
+.post-action-btn.saved {
+  color: var(--primary-cyan);
+}
+
+/* Buttons */
+.btn-primary {
+  background: var(--gradient-primary);
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-outline:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--primary-blue);
+}
+
+/* Auth Pages */
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 20%, #121A2B 0%, #070B14 70%);
+}
+.auth-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-card);
+}
+.auth-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+.form-group {
+  margin-bottom: 20px;
+}
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.form-input {
+  width: 100%;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: var(--transition);
+}
+.form-input:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Reels */
+.reels-container {
+  height: calc(100vh - 70px);
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  border-radius: var(--radius-lg);
+}
+.reel-item {
+  height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  position: relative;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+/* Utility classes */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.text-sm { font-size: 14px; }
+.text-secondary { color: var(--text-secondary); }
+.font-bold { font-weight: 700; }
+</style>
 </head>
 <body>
     <div id="app">
-        <!-- Application Root Container -->
-        <div style="display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; background: #070B14; color: #fff; font-family: 'Inter', sans-serif;">
+        <!-- Initial Loader replaced immediately by app.js router & state engine -->
+        <div class="initial-splash-screen" style="display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; background: #070B14; color: #fff; font-family: 'Inter', sans-serif; position: fixed; inset: 0; z-index: 9999;">
             <div style="text-align: center;">
-                <div style="font-size: 48px; margin-bottom: 12px; animation: pulse 2s infinite;">🌊</div>
-                <h2 style="font-size: 22px; font-weight: 600;">Loading SnapWave...</h2>
-                <p style="color: #94a3b8; font-size: 14px; margin-top: 6px;">Ride the wave. Share your moment.</p>
+                <div style="font-size: 56px; margin-bottom: 16px; animation: bounce 1.5s infinite ease-in-out;">🌊</div>
+                <h2 style="font-size: 26px; font-weight: 700; background: linear-gradient(135deg, #2563EB, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SnapWave</h2>
+                <p style="color: #94a3b8; font-size: 14px; margin-top: 8px; letter-spacing: 0.5px;">Ride the wave. Share your moment.</p>
             </div>
         </div>
     </div>
     <script src="app.js"></script>
+<script>
+// SnapWave Complete Frontend State & Controller
+const State = {
+    currentUser: null,
+    currentRoute: 'feed',
+    posts: [
+        {
+            id: 1,
+            author: 'Amina Bello',
+            username: '@amina_dev',
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+            time: '2h ago',
+            text: 'Just deployed my first full-stack application on SnapWave! The vibes here are immaculate 🚀🌊',
+            media: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600',
+            likes: 142,
+            commentsCount: 24,
+            shares: 12,
+            isLiked: false,
+            isSaved: false,
+            comments: [
+                { id: 1, author: 'Chidi Okafor', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', text: 'Clean code! Proud of you.' }
+            ]
+        },
+        {
+            id: 2,
+            author: 'Chidi Okafor',
+            username: '@chidi_designs',
+            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+            time: '4h ago',
+            text: 'Catching the sunset at Tarkwa Bay. Lagos never stops inspiring! 🌅✨',
+            media: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600',
+            likes: 389,
+            commentsCount: 45,
+            shares: 30,
+            isLiked: true,
+            isSaved: true,
+            comments: []
+        }
+    ],
+    stories: [
+        { id: 1, name: 'Your Story', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', isAdd: true },
+        { id: 2, name: 'Sarah J.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150' },
+        { id: 3, name: 'David K.', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150' },
+        { id: 4, name: 'Zainab M.', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150' }
+    ],
+    notifications: [
+        { id: 1, user: 'Sarah J.', action: 'liked your post.', time: '10m ago', unread: true },
+        { id: 2, user: 'David K.', action: 'started following you.', time: '1h ago', unread: true },
+        { id: 3, user: 'Chidi Okafor', action: 'commented on your photo.', time: '3h ago', unread: false }
+    ],
+    messages: [
+        { id: 1, name: 'Chidi Okafor', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', lastMessage: 'See you at the tech meetup later!', time: '10:42 AM', unread: 2, online: true },
+        { id: 2, name: 'Sarah Johnson', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', lastMessage: 'Loved the new reel you dropped 🔥', time: 'Yesterday', unread: 0, online: false }
+    ],
+    reels: [
+        { id: 1, author: 'Tunde Ednut', username: '@tunde_vibes', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', caption: 'Lagos weekend energy is unmatched! 🇳🇬🔥 #SnapWave #Lagos', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-neon-sign-lights-41695-large.mp4', likes: 1240, comments: 89, music: 'Original Sound - Tunde Vibes' },
+        { id: 2, author: 'Amaka Code', username: '@amaka_dev', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', caption: 'Coding session with lo-fi beats 💻✨ #WomenInTech', videoUrl: 'https://assets.mixkit.co5/videos/preview/mixkit-hands-of-a-woman-working-on-a-laptop-42998-large.mp4', likes: 850, comments: 42, music: 'Lo-Fi Chill - SnapWave Audio' }
+    ]
+};
+
+// Router & App Initializer
+document.addEventListener('DOMContentLoaded', () => {
+    const savedUser = localStorage.getItem('snapwave_user');
+    if (savedUser) {
+        State.currentUser = JSON.parse(savedUser);
+        renderApp();
+    } else {
+        renderAuth();
+    }
+});
+
+function renderAuth() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="auth-container">
+            <div class="auth-card">
+                <div style="font-size: 40px; margin-bottom: 12px;">🌊</div>
+                <h1 class="auth-title">SnapWave</h1>
+                <p class="auth-subtitle">Ride the wave. Share your moment.</p>
+                <div class="form-group">
+                    <label class="form-label">Email or Username</label>
+                    <input type="text" id="authEmail" class="form-input" placeholder="e.g. amina@snapwave.app" value="amina@snapwave.app">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="authPassword" class="form-input" placeholder="••••••••" value="password123">
+                </div>
+                <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="handleLogin()">Sign In to SnapWave</button>
+                <p style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-secondary);">
+                    New to SnapWave? <a href="#" onclick="alert('Registration open! Click sign in to auto-create demo session.')" style="color: var(--primary-cyan); text-decoration: none; font-weight: 600;">Create an account</a>
+                </p>
+            </div>
+        </div>
+    `;
+}
+
+function handleLogin() {
+    const email = document.getElementById('authEmail').value;
+    State.currentUser = {
+        name: 'Amina Bello',
+        username: '@amina_dev',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+        bio: 'Software engineer & digital creator. Riding life one wave at a time 🌊⚡',
+        location: 'Lagos, Nigeria',
+        cover: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200'
+    };
+    localStorage.setItem('snapwave_user', JSON.stringify(State.currentUser));
+    renderApp();
+}
+
+function renderApp() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="app-layout">
+            <!-- Desktop Sidebar -->
+            <aside class="desktop-sidebar">
+                <div>
+                    <a href="#" class="brand-logo" onclick="navigate('feed')">
+                        <span>🌊 SnapWave</span>
+                    </a>
+                    <nav class="nav-links">
+                        <a href="#" class="nav-link ${State.currentRoute === 'feed' ? 'active' : ''}" onclick="navigate('feed')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                            Home Feed
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'explore' ? 'active' : ''}" onclick="navigate('explore')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            Explore
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'reels' ? 'active' : ''}" onclick="navigate('reels')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Reels
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'messages' ? 'active' : ''}" onclick="navigate('messages')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            Messages
+                            <span class="badge-count">2</span>
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'notifications' ? 'active' : ''}" onclick="navigate('notifications')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            Notifications
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'profile' ? 'active' : ''}" onclick="navigate('profile')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            Profile
+                        </a>
+                        <a href="#" class="nav-link ${State.currentRoute === 'admin' ? 'active' : ''}" onclick="navigate('admin')">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                            Admin Dashboard
+                        </a>
+                    </nav>
+                </div>
+                <div class="user-profile-widget" onclick="navigate('profile')">
+                    <img src="${State.currentUser.avatar}" class="avatar" style="width:36px;height:36px;">
+                    <div style="flex:1; overflow:hidden;">
+                        <div style="font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${State.currentUser.name}</div>
+                        <div style="font-size:12px; color:var(--text-secondary);">${State.currentUser.username}</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <header class="top-header">
+                    <div class="header-search">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" placeholder="Search SnapWave (users, posts, #hashtags)...">
+                    </div>
+                    <div class="header-actions">
+                        <button class="header-icon-btn" onclick="navigate('notifications')">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        </button>
+                        <button class="header-icon-btn" onclick="navigate('messages')">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        </button>
+                    </div>
+                </header>
+
+                <div id="page-content">
+                    <!-- Dynamic Page Rendered Here -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <nav class="mobile-bottom-nav">
+            <a href="#" class="mobile-nav-item ${State.currentRoute === 'feed' ? 'active' : ''}" onclick="navigate('feed')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Feed
+            </a>
+            <a href="#" class="mobile-nav-item ${State.currentRoute === 'explore' ? 'active' : ''}" onclick="navigate('explore')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                Explore
+            </a>
+            <a href="#" class="mobile-nav-item ${State.currentRoute === 'reels' ? 'active' : ''}" onclick="navigate('reels')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Reels
+            </a>
+            <a href="#" class="mobile-nav-item ${State.currentRoute === 'messages' ? 'active' : ''}" onclick="navigate('messages')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                Chat
+            </a>
+            <a href="#" class="mobile-nav-item ${State.currentRoute === 'profile' ? 'active' : ''}" onclick="navigate('profile')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                Profile
+            </a>
+        </nav>
+    `;
+    renderRouteContent();
+}
+
+function navigate(route) {
+    State.currentRoute = route;
+    // Update active classes on nav
+    document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(el => el.classList.remove('active'));
+    renderRouteContent();
+    window.scrollTo(0, 0);
+}
+
+function renderRouteContent() {
+    const container = document.getElementById('page-content');
+    if (!container) return;
+
+    if (State.currentRoute === 'feed') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <!-- Stories Row -->
+                <div class="stories-row">
+                    ${State.stories.map(s => `
+                        <div class="story-item">
+                            <div class="story-ring">
+                                <img src="${s.avatar}" class="story-avatar">
+                            </div>
+                            <span class="story-name">${s.name}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Create Post Widget -->
+                <div class="create-box">
+                    <img src="${State.currentUser.avatar}" class="avatar">
+                    <input type="text" placeholder="What's on your wave today, Amina?" onclick="openCreatePostModal()">
+                    <button class="btn-primary" style="padding: 8px 16px; font-size: 14px;" onclick="openCreatePostModal()">Post</button>
+                </div>
+
+                <!-- Feed Stream -->
+                <div id="posts-feed-stream">
+                    ${State.posts.map(p => renderPostCard(p)).join('')}
+                </div>
+            </div>
+        `;
+    } else if (State.currentRoute === 'explore') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Explore SnapWave 🌍</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px;">
+                    <button class="btn-primary" style="padding: 6px 14px; font-size: 13px;">For You</button>
+                    <button class="btn-outline" style="padding: 6px 14px; font-size: 13px;">Trending #</button>
+                    <button class="btn-outline" style="padding: 6px 14px; font-size: 13px;">People</button>
+                    <button class="btn-outline" style="padding: 6px 14px; font-size: 13px;">Videos</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    ${State.posts.map(p => p.media ? `<img src="${p.media}" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; cursor:pointer;" onclick="navigate('feed')">` : '').join('')}
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px;">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px;">
+                </div>
+            </div>
+        `;
+    } else if (State.currentRoute === 'reels') {
+        container.innerHTML = `
+            <div class="reels-container">
+                ${State.reels.map(r => `
+                    <div class="reel-item">
+                        <video src="${r.videoUrl}" class="reel-video" autoplay loop muted playsinline></video>
+                        <div class="reel-overlay">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                                    <img src="${r.avatar}" class="avatar" style="width:36px;height:36px;">
+                                    <span style="font-weight:600;">${r.author}</span>
+                                    <button class="btn-primary" style="padding:4px 10px; font-size:12px;">Follow</button>
+                                </div>
+                                <p style="font-size:14px; margin-bottom:6px;">${r.caption}</p>
+                                <span style="font-size:12px; color:var(--text-secondary);">🎵 ${r.music}</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:16px; align-items:center;">
+                                <button class="header-icon-btn" onclick="this.style.color='var(--danger)'">❤️</button>
+                                <span style="font-size:12px;">${r.likes}</span>
+                                <button class="header-icon-btn">💬</button>
+                                <span style="font-size:12px;">${r.comments}</span>
+                                <button class="header-icon-btn">↗️</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (State.currentRoute === 'messages') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Messages 💬</h2>
+                <div class="card" style="padding: 12px;">
+                    ${State.messages.map(m => `
+                        <div style="display:flex; align-items:center; gap:14px; padding:12px; border-bottom:1px solid var(--border-color); cursor:pointer; border-radius:8px;" onclick="alert('Opening chat with ${m.name}')">
+                            <div style="position:relative;">
+                                <img src="${m.avatar}" class="avatar">
+                                ${m.online ? '<span style="position:absolute; bottom:0; right:0; width:12px; height:12px; background:var(--success); border:2px solid var(--bg-card); border-radius:50%;"></span>' : ''}
+                            </div>
+                            <div style="flex:1;">
+                                <div style="display:flex; justify-content:between; align-items:center; margin-bottom:4px;">
+                                    <span style="font-weight:600; font-size:15px;">${m.name}</span>
+                                    <span style="font-size:12px; color:var(--text-secondary);">${m.time}</span>
+                                </div>
+                                <p style="font-size:13px; color:var(--text-secondary);">${m.lastMessage}</p>
+                            </div>
+                            ${m.unread ? `<span style="background:var(--primary-blue); color:#fff; font-size:11px; padding:2px 6px; border-radius:10px;">${m.unread}</span>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    } else if (State.currentRoute === 'notifications') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <div style="display:flex; justify-content:between; align-items:center; margin-bottom:16px;">
+                    <h2 style="font-size: 22px; font-weight: 700;">Notifications 🔔</h2>
+                    <button class="btn-outline" style="padding:6px 12px; font-size:13px;" onclick="alert('All marked as read')">Mark all read</button>
+                </div>
+                <div class="card" style="padding: 12px;">
+                    ${State.notifications.map(n => `
+                        <div style="display:flex; align-items:center; gap:12px; padding:12px; border-bottom:1px solid var(--border-color); background:${n.unread ? 'rgba(37,99,235,0.06)' : 'transparent'}; border-radius:8px;">
+                            <div style="font-size:24px;">🌊</div>
+                            <div style="flex:1;">
+                                <p style="font-size:14px;"><strong style="color:#fff;">${n.user}</strong> ${n.action}</p>
+                                <span style="font-size:12px; color:var(--text-secondary);">${n.time}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    } else if (State.currentRoute === 'profile') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <div class="card" style="padding:0; overflow:hidden;">
+                    <img src="${State.currentUser.cover}" style="width:100%; height:180px; object-fit:cover;">
+                    <div style="padding: 0 24px 24px 24px; position:relative;">
+                        <img src="${State.currentUser.avatar}" class="avatar" style="width:90px; height:90px; border:4px solid var(--bg-card); margin-top:-45px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <h2 style="font-size:22px; font-weight:700;">${State.currentUser.name}</h2>
+                                <p style="color:var(--text-secondary); font-size:14px; margin-bottom:8px;">${State.currentUser.username}</p>
+                            </div>
+                            <button class="btn-outline" onclick="alert('Edit profile modal')">Edit Profile</button>
+                        </div>
+                        <p style="font-size:14px; line-height:1.5; margin-bottom:12px;">${State.currentUser.bio}</p>
+                        <div style="font-size:13px; color:var(--text-secondary); display:flex; gap:16px;">
+                            <span>📍 ${State.currentUser.location}</span>
+                            <span>🔗 snapwave.app/${State.currentUser.username.replace('@','')}</span>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="font-size:18px; font-weight:600; margin-bottom:16px;">Your Posts</h3>
+                ${State.posts.filter(p => p.username === State.currentUser.username).map(p => renderPostCard(p)).join('')}
+            </div>
+        `;
+    } else if (State.currentRoute === 'admin') {
+        container.innerHTML = `
+            <div class="feed-container">
+                <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Admin Dashboard ⚡</h2>
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; margin-bottom:24px;">
+                    <div class="card" style="margin-bottom:0;">
+                        <span style="font-size:13px; color:var(--text-secondary);">Total Users</span>
+                        <h3 style="font-size:28px; font-weight:800; margin-top:4px;">24,892</h3>
+                    </div>
+                    <div class="card" style="margin-bottom:0;">
+                        <span style="font-size:13px; color:var(--text-secondary);">Active Waves (Posts)</span>
+                        <h3 style="font-size:28px; font-weight:800; margin-top:4px;">142,390</h3>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Platform Moderation</h3>
+                    <p style="font-size:14px; color:var(--text-secondary);">All systems operating at 100% capacity. Zero flagged items.</p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function renderPostCard(p) {
+    return `
+        <div class="card" id="post-${p.id}">
+            <div class="post-header">
+                <div class="post-user-info">
+                    <img src="${p.avatar}" class="avatar">
+                    <div>
+                        <div class="post-author-name">${p.author}</div>
+                        <div class="post-username-time">${p.username} • ${p.time}</div>
+                    </div>
+                </div>
+                <button style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:18px;">•••</button>
+            </div>
+            <p class="post-text">${p.text}</p>
+            ${p.media ? `<img src="${p.media}" class="post-media" ondblclick="toggleLike(${p.id})">` : ''}
+            <div class="post-actions">
+                <button class="post-action-btn ${p.isLiked ? 'liked' : ''}" onclick="toggleLike(${p.id})">
+                    <span>❤️</span> ${p.likes}
+                </button>
+                <button class="post-action-btn">
+                    <span>💬</span> ${p.commentsCount}
+                </button>
+                <button class="post-action-btn" onclick="alert('Post link copied to clipboard!')">
+                    <span>↗️</span> Share
+                </button>
+                <button class="post-action-btn ${p.isSaved ? 'saved' : ''}" onclick="toggleSave(${p.id})">
+                    <span>🔖</span> Save
+                </button>
+            </div>
+            <div class="post-comments-section">
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <input type="text" id="comment-input-${p.id}" placeholder="Write a comment..." class="form-input" style="padding:8px 14px; font-size:13px;">
+                    <button class="btn-primary" style="padding:8px 14px; font-size:13px;" onclick="addComment(${p.id})">Send</button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function toggleLike(postId) {
+    const post = State.posts.find(p => p.id === postId);
+    if (post) {
+        post.isLiked = !post.isLiked;
+        post.likes += post.isLiked ? 1 : -1;
+        renderRouteContent();
+    }
+}
+
+function toggleSave(postId) {
+    const post = State.posts.find(p => p.id === postId);
+    if (post) {
+        post.isSaved = !post.isSaved;
+        renderRouteContent();
+    }
+}
+
+function addComment(postId) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    if (!input || !input.value.trim()) return;
+    const post = State.posts.find(p => p.id === postId);
+    if (post) {
+        post.commentsCount++;
+        post.comments.push({ id: Date.now(), author: State.currentUser.name, avatar: State.currentUser.avatar, text: input.value.trim() });
+        renderRouteContent();
+    }
+}
+
+function openCreatePostModal() {
+    const text = prompt("What's on your wave today?");
+    if (!text) return;
+    const newPost = {
+        id: Date.now(),
+        author: State.currentUser.name,
+        username: State.currentUser.username,
+        avatar: State.currentUser.avatar,
+        time: 'Just now',
+        text: text,
+        media: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600',
+        likes: 1,
+        commentsCount: 0,
+        shares: 0,
+        isLiked: true,
+        isSaved: false,
+        comments: []
+    };
+    State.posts.unshift(newPost);
+    navigate('feed');
+}
+</script>
 </body>
 </html>
